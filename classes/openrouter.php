@@ -48,6 +48,9 @@ class wpReplai_OpenRouter {
             ?? 8192;
 
         $this->plugins = $config['plugins'] ?? [];
+
+        // Another plugin can send requests to a regional OpenRouter address (Pro: EU data region)
+        $this->api_url = rtrim((string) apply_filters('wpreplai_openrouter_api_base', 'https://openrouter.ai/api/v1'), '/') . '/chat/completions';
     }
 
 
@@ -347,12 +350,13 @@ class wpReplai_OpenRouter {
      */
     private function execute_tool_call(array $tool_call): array {
         $name   = $tool_call['function']['name'] ?? '';
-        $params = json_decode($tool_call['function']['arguments'] ?? '{}', true);
-        $params = array_values($params);
+        $args   = (array) json_decode($tool_call['function']['arguments'] ?? '{}', true);
+        $params = array_values($args);
 
         if (!isset($this->registered_callables[$name])) {
-            // Allow third party plugins to handle callables via filter
-            $result = apply_filters("wpreplai_callable_{$name}", null, $params);
+            // Allow third party plugins to handle callables via filter.
+            // $args keeps the argument names, since the model may send them in any order.
+            $result = apply_filters("wpreplai_callable_{$name}", null, $params, $args);
             if ($result !== null) return $result;
 
             return ['success' => false, 'message' => "Unknown tool call: {$name}"];

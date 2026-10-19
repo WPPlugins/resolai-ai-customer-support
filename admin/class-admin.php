@@ -169,6 +169,7 @@ class WpReplai_Admin
         $base = WPREPLAI_DIR_URL . 'admin/';
 
         wp_enqueue_style('wpreplai-admin', $base . 'css/admin.css', [], WPREPLAI_VERSION);
+        wp_enqueue_script('wpreplai-busy', $base . 'js/busy.js', [], WPREPLAI_VERSION, true);
 
         // Test chat: Go live screen and the header drawer on redesigned screens
         if (in_array($page, $pages, true)) {
@@ -186,7 +187,7 @@ class WpReplai_Admin
             wp_add_inline_style('wpreplai-admin', '
                 #wpcontent { width: 100%; margin-left: 0; padding-left: 0 !important; }
                 #wpbody-content { padding-bottom: 0 !important; }
-                #adminmenumain, #wpadminbar { display: none !important; }
+                #adminmenumain, #wpadminbar, #wpfooter { display: none !important; }
                 html.wp-toolbar { padding-top: 0 !important; }
             ');
         }
@@ -201,6 +202,11 @@ class WpReplai_Admin
 
         // Avatar, color and API key fields: Agent onboarding screen and Settings
         if (in_array($page, ['wpreplai-onboarding', 'wpreplai-settings'], true)) {
+            wp_enqueue_script('wpreplai-model-picker', $base . 'js/model-picker.js', [], WPREPLAI_VERSION, true);
+            wp_localize_script('wpreplai-model-picker', 'wpreplaiModels', [
+                'chat' => wpreplai_model_catalog('chat'),
+                'stt'  => $page === 'wpreplai-settings' ? wpreplai_model_catalog('stt') : [],
+            ]);
             wp_enqueue_media();
             wp_enqueue_script('wpreplai-agent-fields', $base . 'js/agent-fields.js', [], WPREPLAI_VERSION, true);
             wp_localize_script('wpreplai-agent-fields', 'wpreplaiAgentFields', [
@@ -274,7 +280,9 @@ class WpReplai_Admin
 
         // AI model & search
         update_option('wpreplai_api_key', $text('api_key'));
-        update_option('wpreplai_model', array_key_exists($model, wpreplai_models()) ? $model : 'openai/gpt-5.1');
+        update_option('wpreplai_model', wpreplai_is_known_model('chat', $model) ? $model : get_option('wpreplai_model', 'openai/gpt-5.1'));
+        $stt_model = $text('stt_model');
+        update_option('wpreplai_stt_model', wpreplai_is_known_model('stt', $stt_model) ? $stt_model : get_option('wpreplai_stt_model', 'openai/whisper-large-v3'));
         update_option('wpreplai_enable_website_search', $on('enable_search'));
         update_option('wpreplai_search_post_types', array_values($types) ?: ['post', 'page']);
 
@@ -295,6 +303,8 @@ class WpReplai_Admin
         update_option('wpreplai_quick_questions', implode("\n", array_slice(array_filter(array_map('trim', explode("\n", $area('quick_questions')))), 0, 6)));
         update_option('wpreplai_msg_placeholder', $text('msg_placeholder'));
         update_option('wpreplai_show_watermark', $on('show_watermark'));
+        update_option('wpreplai_dictation_enabled', $on('dictation_enabled'));
+        update_option('wpreplai_dictation_limit', in_array(absint($_POST['dictation_limit'] ?? 120), [60, 120, 180, 300], true) ? absint($_POST['dictation_limit']) : 120);
 
         // Privacy & data
         update_option('wpreplai_require_consent', $on('require_consent'));

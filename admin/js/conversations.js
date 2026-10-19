@@ -55,12 +55,14 @@
             const ids = checked().map(b => b.value);
             if (!confirm(`Delete ${ids.length === 1 ? 'this conversation' : ids.length + ' conversations'}? This cannot be undone.`)) return;
 
-            this.disabled = true;
+            const btn = this;
+            wpreplaiBusy(btn, true);
             post('wpreplai_delete_conversations', { sessions: ids })
                 .then(data => {
                     if (data.success) window.location.reload();
+                    else wpreplaiBusy(btn, false);
                 })
-                .finally(() => { this.disabled = false; });
+                .catch(() => wpreplaiBusy(btn, false));
         });
     }
 
@@ -70,10 +72,13 @@
         del.addEventListener('click', function () {
             if (!confirm('Delete this conversation? This cannot be undone.')) return;
 
+            wpreplaiBusy(this, true);
             post('wpreplai_delete_conversations', { sessions: [this.dataset.session] })
                 .then(data => {
                     if (data.success) window.location.href = this.dataset.redirect;
-                });
+                    else wpreplaiBusy(this, false);
+                })
+                .catch(() => wpreplaiBusy(this, false));
         });
     }
 

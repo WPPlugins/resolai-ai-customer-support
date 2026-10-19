@@ -1,9 +1,9 @@
 <?php
 /*
- * Plugin Name:       Resolai AI Customer Support
+ * Plugin Name:       Resolai - AI Chatbot for Customer Support
  * Plugin URI:        https://wpreplai.com/
- * Description:       An AI support agent for your website. It knows your business, answers visitors instantly and hands off to your team when it can't help.
- * Version:           1.2.14
+ * Description:       AI chatbot that answers visitors instantly from your own content, in any language, and hands off to your team when it can't help.
+ * Version:           1.3.11
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            WP Replai
@@ -18,7 +18,10 @@ if (!defined('ABSPATH')) {
 
 define('WPREPLAI_DIR_PATH', plugin_dir_path(__FILE__));
 define('WPREPLAI_DIR_URL', plugin_dir_url(__FILE__));
-define('WPREPLAI_VERSION', '1.2.14');
+define('WPREPLAI_VERSION', '1.3.11');
+// Oldest WP Replai Pro this release works with. Raise it only once that Pro version is published,
+// since sites with an older Pro get an update notice (and an email after an automatic update).
+define('WPREPLAI_REQUIRES_PRO', '1.2.11');
 // wpreplai.com addresses. Define WPREPLAI_SERVER_URL in wp-config.php to test against another server.
 if (!defined('WPREPLAI_SERVER_URL')) {
     define('WPREPLAI_SERVER_URL', 'https://wpreplai.com');
@@ -38,6 +41,7 @@ require_once WPREPLAI_DIR_PATH . '/classes/agent.php';
 require_once WPREPLAI_DIR_PATH . '/classes/html-md-converter.php';
 require_once WPREPLAI_DIR_PATH . '/classes/class-db.php';
 require_once WPREPLAI_DIR_PATH . '/public/class-widget.php';
+require_once WPREPLAI_DIR_PATH . '/classes/pro-compat.php';
 
 if (is_admin()) {
     require_once WPREPLAI_DIR_PATH . '/admin/class-onboarding.php';
@@ -63,6 +67,16 @@ register_activation_hook(__FILE__, function () {
 add_action('init', function () {
     if (get_option(WpReplai_DB::DB_VERSION_KEY) !== WpReplai_DB::DB_VERSION) {
         WpReplai_DB::install();
+    }
+});
+
+// Built-in skills from other plugins (Pro) change when that plugin updates, is switched off or loses its license.
+// Resync when what they provide changes.
+add_action('admin_init', function () {
+    $hash = md5(wp_json_encode(apply_filters('wpreplai_builtin_skills', [])));
+    if (get_option('wpreplai_builtin_skills_hash') !== $hash) {
+        WpReplai_DB::getInstance()->seed_builtin_skills();
+        update_option('wpreplai_builtin_skills_hash', $hash);
     }
 });
 

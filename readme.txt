@@ -4,7 +4,7 @@ Tags: ai chatbot, chatbot, customer support, support chat, helpdesk
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.14
+Stable tag: 1.3.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,9 @@ Start with the built in skills, pick from ready made templates or write your own
 
 * Matches your brand color, with your own avatar or a preset icon
 * Welcome message, greeting bubble and quick question buttons
+* Dictation, so visitors can speak instead of typing. The text lands in the message box to check before sending
+* Shows which pages and PDFs the agent read to answer
+* Keeps a visitor's unsent message when they refresh or change pages
 * Visitors can read their past conversations
 * Visitors can rate each chat
 * Optional consent step that links to your privacy policy
@@ -39,7 +42,7 @@ Start with the built in skills, pick from ready made templates or write your own
 * Searches your own pages, posts and other content to find answers
 * Reads web pages and PDFs that visitors share in the chat
 * Hands off to your team by email when it can't help
-* Choose from leading models by OpenAI, Anthropic, Google, DeepSeek and Meta
+* Pick any OpenRouter model that can use tools, with prices shown and the best ones recommended
 * Test chat in your dashboard before you go live
 
 **Dashboard and conversations**
@@ -61,7 +64,7 @@ Resolai uses [OpenRouter](https://openrouter.ai/) to get its AI replies. You add
 
 = Premium =
 
-Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
+Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds proactive nudges that start the conversation, a WooCommerce skill, EU data routing, custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
 
 Resolai is made by the team at [wpreplai.com](https://wpreplai.com/).
 
@@ -76,11 +79,11 @@ Also check out our other WordPress products.
 - [Berq Used CSS](https://wordpress.org/plugins/berq-used-css/) – Remove unused CSS automatically.
 - [Camouflage Security](https://wordpress.org/plugins/camouflage/) – Static WordPress Firewall and PHP Isolation.
 - [Barlapse](https://wordpress.org/plugins/barlapse/) – Fix admin bar overflow issue in WordPress admin panel.
-- [Seenli BLocks](https://wordpress.org/plugins/seenli-blocks/) – Conditional display blocks for logged in users & user roles.
+- [Seenli Blocks](https://wordpress.org/plugins/seenli-blocks/) – Conditional display blocks for logged in users & user roles.
 
 == External services ==
 
-Resolai connects to the services below. Nothing is sent until you add an OpenRouter API key.
+Resolai connects to the services below. No conversation data is sent until you add an OpenRouter API key.
 
 = OpenRouter =
 
@@ -90,6 +93,8 @@ OpenRouter provides the AI models that write the agent's replies.
 * After a conversation starts, it is sent once more to write its title, detect its language and write a summary for your dashboard.
 * When you add your API key, it is checked with OpenRouter.
 * The dashboard asks OpenRouter how much credit is left on your key.
+* If you turn on Dictation, a visitor's voice recording is sent to OpenRouter in short pieces to turn it into text. Nothing is recorded until the visitor taps the mic.
+* The Settings screen loads OpenRouter's public list of models and prices, once a day.
 
 OpenRouter [terms of service](https://openrouter.ai/terms) and [privacy policy](https://openrouter.ai/privacy).
 
@@ -116,7 +121,11 @@ It depends on the model you choose and how long the conversations are. Most conv
 
 = Which AI models can I use? =
 
-You can choose from models by OpenAI, Anthropic, Google, DeepSeek and Meta, all served through OpenRouter. You can switch models at any time in Settings.
+Any model on OpenRouter that can use tools, from OpenAI, Anthropic, Google, DeepSeek, Meta and many more. Settings shows each model's price and marks a few we recommend. You can switch models at any time.
+
+= Can visitors speak instead of typing? =
+
+Yes. Turn on Dictation in Settings, Chat widget. A mic button appears in the chat, and what the visitor says lands in the message box so they can check it before sending. On a computer they can also hold Space in the empty message box. Browsers only allow the microphone on sites that use https. Dictation works in many languages and uses your OpenRouter credits.
 
 = Can visitors talk to a person? =
 
@@ -140,11 +149,11 @@ Pick your brand color and avatar in Settings, Chat widget. For anything more, ad
 
 = Will it slow down my site? =
 
-The widget loads one small script and stylesheet at the bottom of the page, without any third party scripts. AI replies are fetched only when a visitor sends a message.
+The widget loads a small script and stylesheet at the bottom of the page, without any third party scripts. AI replies are fetched only when a visitor sends a message.
 
 = What does Premium add? =
 
-Custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
+Proactive nudges that start the conversation, a WooCommerce skill with product, cart and order cards, EU data routing, custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
 
 == Screenshots ==
 
@@ -154,9 +163,30 @@ Custom and translatable widget text, more skill templates and an email step befo
 4. Every conversation with its status, summary and full transcript.
 5. Skills tell the agent how to handle common requests.
 6. Settings for your agent, AI model, chat widget and privacy.
-7. Setup takes four quick steps.
+7. Pick any OpenRouter model, with prices and recommended picks.
 
 == Changelog ==
+
+= 1.3.11 =
+* Dictation: visitors can speak instead of typing. Text appears while they talk and lands in the message box, so they can check it before sending. Off by default, with a recording limit you choose
+* Hold Space in the empty message box to dictate on a computer
+* Pick the dictation model in Settings. Multilingual Whisper models are recommended
+* New AI model picker in setup and Settings, with search, prices from OpenRouter, recommended models and a filter for free models. Setup picks DeepSeek V4.1 Flash by default
+* Under each reply, visitors can see which pages and PDFs the agent read to answer it
+* A visitor's unsent message is kept when they refresh or move to another page
+* Skills made from a template show an Update button when the template gets new tools
+* Once your agent has answered 10 chats in a month, the Dashboard asks for a review on WordPress.org. Maybe later asks again in two weeks, and the request stays until you say you left one
+* An admin notice asks you to update WP Replai Pro when it is older than this version needs. After an automatic update, the site admin also gets one email
+* The chat scrolls to the start of a new reply instead of the end
+* "Looking into it" shows while a reply takes a moment
+* Every text in the chat widget can be translated, including the labels for screen readers
+* Visitors see a friendly message when a reply fails, instead of a technical error. Admins still see the details
+* Buttons in the admin show a spinner while they work
+* New design for the Premium tab in Settings
+* Setup step 1 lists what Free and Premium include today, with a link to compare them
+* The agent no longer uses em dashes in its replies
+* Settings explains why the mic is hidden on sites without https
+* Theme styles no longer stretch or misalign buttons in the chat widget
 
 = 1.2.14 =
 * New dashboard page with conversations, tickets, handoffs, average rating and tickets resolved by the AI agent
@@ -179,6 +209,9 @@ Custom and translatable widget text, more skill templates and an email step befo
 * Data retention settings
 
 == Upgrade Notice ==
+
+= 1.3.11 =
+Adds dictation, a searchable AI model picker and a list of the pages the agent read. If you use WP Replai Pro, update it to 1.2.11 as well.
 
 = 1.2.14 =
 The credit link is now off by default and the custom CSS setting was removed. Move any custom styles to Appearance, Customize, Additional CSS.

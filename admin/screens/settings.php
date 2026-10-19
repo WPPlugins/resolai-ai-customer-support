@@ -28,6 +28,35 @@ $o = [
     'consent_message' => get_option('wpreplai_consent_message', 'By continuing, you agree to our privacy policy.'),
     'retention'       => get_option('wpreplai_retention_enabled', '0') === '1',
     'retention_days'  => (int) get_option('wpreplai_retention_days', 90),
+    'stt_model'       => get_option('wpreplai_stt_model', 'openai/whisper-large-v3'),
+    'dictation'       => get_option('wpreplai_dictation_enabled', '0') === '1',
+    'dictation_limit' => (int) get_option('wpreplai_dictation_limit', 120),
+];
+
+// The two model pickers in AI model & search. Their rows are drawn by admin/js/settings.js from wpreplaiModels.
+$pickers = [
+    'chat' => [
+        'name'        => 'model',
+        'id'          => 's-model',
+        'value'       => $o['model'],
+        'label'       => 'AI model',
+        'side'        => 'Answers chats and runs skills',
+        'search'      => 'Search models that support tools',
+        'unit'        => 'Per 1M tokens, in · out',
+        'note'        => 'Only models that can use tools are listed, because ' . $o['agent_name'] . ' needs tools to search your site and run skills. Prices come from OpenRouter and update daily.',
+        'hint'        => 'Your OpenRouter credits pay for every chat.',
+    ],
+    'stt'  => [
+        'name'        => 'stt_model',
+        'id'          => 's-stt-model',
+        'value'       => $o['stt_model'],
+        'label'       => 'Dictation model',
+        'side'        => 'Turns visitor speech into text',
+        'search'      => 'Search speech to text models',
+        'unit'        => 'Per minute of audio',
+        'note'        => 'Only speech to text models are listed. Prices come from OpenRouter and update daily.',
+        'hint'        => 'Used when Dictation is on in Chat widget. Each recording uses your OpenRouter credits.',
+    ],
 ];
 
 $premium    = wpreplai_is_premium();
@@ -43,6 +72,7 @@ $tabs       = [
     'ai'       => 'AI model & search',
     'business' => 'Business',
     'widget'   => 'Chat widget',
+    'nudges'   => 'Proactive nudges',
     'text'     => 'Widget text',
     'privacy'  => 'Privacy & data',
     'account'  => $premium ? 'Account & license' : 'Premium',
@@ -71,7 +101,7 @@ $switch = function ($name, $checked, $label, $id = '') {
         <div class="wpreplai-settings">
             <nav class="wpreplai-settings-nav" aria-label="Settings sections">
                 <?php foreach ($tabs as $key => $label) : ?>
-                    <a href="#<?php echo esc_attr($key); ?>" data-tab="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?><?php if ($key === 'text' && !$premium) : ?><span class="wpreplai-nav-lock"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?></span><?php endif; ?></a>
+                    <a href="#<?php echo esc_attr($key); ?>" data-tab="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?><?php if (in_array($key, ['text', 'nudges'], true) && !$premium) : ?><span class="wpreplai-nav-lock"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?></span><?php endif; ?></a>
                 <?php endforeach; ?>
             </nav>
 
@@ -102,14 +132,10 @@ $switch = function ($name, $checked, $label, $id = '') {
                 <section class="wpreplai-card wpreplai-panel" data-panel="ai" hidden>
                     <div class="wpreplai-panel-head"><h2>AI model &amp; search</h2><p>Which model answers, and what it can look up on your site.</p></div>
                     <?php include __DIR__ . '/api-key.php'; ?>
-                    <div class="wpreplai-ob-field">
-                        <label for="s-model">AI model</label>
-                        <select id="s-model" name="model">
-                            <?php foreach (wpreplai_models() as $value => $label) : ?>
-                                <option value="<?php echo esc_attr($value); ?>" <?php selected($o['model'], $value); ?>><?php echo esc_html($label); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                        <span class="wpreplai-ob-help">All models are served through OpenRouter.</span>
+                    <div class="wpreplai-pickers">
+                        <?php foreach ($pickers as $kind => $p) : ?>
+                            <?php include __DIR__ . '/model-picker.php'; ?>
+                        <?php endforeach; ?>
                     </div>
                     <div class="wpreplai-setting-group">
                         <div class="wpreplai-setting-row">
@@ -125,6 +151,20 @@ $switch = function ($name, $checked, $label, $id = '') {
                             </div>
                         </fieldset>
                     </div>
+
+                    <?php if (has_action('wpreplai_settings_data_region')) : ?>
+                        <?php do_action('wpreplai_settings_data_region'); ?>
+                    <?php else : ?>
+                        <div class="wpreplai-setting-group">
+                            <div class="wpreplai-setting-row">
+                                <div>
+                                    <label class="wpreplai-label-tag">Data region <span class="wpreplai-premium-tag"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?>Premium</span></label>
+                                    <span>Keep your visitors' chats inside the EU with OpenRouter's EU routing. Helps with GDPR.</span>
+                                </div>
+                                <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-link-sm">Get Premium</a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </section>
 
                 <!-- Business -->
@@ -197,6 +237,30 @@ $switch = function ($name, $checked, $label, $id = '') {
 
                         <div class="wpreplai-setting-group">
                             <div class="wpreplai-setting-row">
+                                <div><label for="s-dictation">Dictation</label><span>Visitors can speak instead of typing. A mic button appears in browsers that support it, and the text lands in the box so they can check it before sending.</span></div>
+                                <?php $switch('dictation_enabled', $o['dictation'], 'Dictation', 's-dictation'); ?>
+                            </div>
+                            <div class="wpreplai-dictation-limit" data-show-when="s-dictation">
+                                <div class="wpreplai-ob-field">
+                                    <label for="s-dlen">Longest recording</label>
+                                    <select id="s-dlen" name="dictation_limit">
+                                        <?php foreach ([60 => '1 minute', 120 => '2 minutes', 180 => '3 minutes', 300 => '5 minutes'] as $secs => $label) : ?>
+                                            <option value="<?php echo esc_attr($secs); ?>" <?php selected($o['dictation_limit'], $secs); ?>><?php echo esc_html($label); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <span class="wpreplai-ob-help">Visitors see a timer with this limit. Recordings use your OpenRouter credits. Change the model in <a href="#ai">AI model &amp; search</a>.</span>
+                            </div>
+                            <?php if (wp_parse_url(home_url(), PHP_URL_SCHEME) !== 'https') : ?>
+                                <div class="wpreplai-warning" role="note" data-show-when="s-dictation">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B44E00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+                                    <span>Your site doesn't use https, so browsers won't allow the microphone and the mic button stays hidden. It shows on https pages.</span>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="wpreplai-setting-group">
+                            <div class="wpreplai-setting-row">
                                 <div><label for="s-powered">Show "Powered by <?php echo esc_html(wpreplai_brand()['name']); ?>"</label><span>Optional credit link under the chat. Off unless you turn it on.</span></div>
                                 <?php $switch('show_watermark', $o['watermark'], 'Show Powered by ' . wpreplai_brand()['name'], 's-powered'); ?>
                             </div>
@@ -235,6 +299,37 @@ $switch = function ($name, $checked, $label, $id = '') {
                         </div>
                     </aside>
                 </div>
+
+                <!-- Proactive nudges -->
+                <?php if (has_action('wpreplai_settings_panel_nudges')) : ?>
+                    <?php do_action('wpreplai_settings_panel_nudges'); ?>
+                <?php else : ?>
+                    <section class="wpreplai-card wpreplai-panel" data-panel="nudges" hidden>
+                        <div class="wpreplai-panel-head">
+                            <h2 class="wpreplai-h2-tag">Proactive nudges <span class="wpreplai-premium-tag"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?>Premium</span></h2>
+                            <p><?php echo esc_html(get_option('wpreplai_agent_name', 'Support Agent')); ?> watches how visitors move through your site and pops up a short, helpful message when they seem stuck, unsure or about to leave.</p>
+                        </div>
+                        <div class="wpreplai-locked">
+                            <div class="wpreplai-locked-preview" aria-hidden="true">
+                                <?php foreach (['Comparing options', 'Hesitating on pricing', 'Can\'t find an answer', 'About to leave'] as $moment) : ?>
+                                    <div class="wpreplai-text-item">
+                                        <span class="wpreplai-locked-label"><?php echo esc_html($moment); ?></span>
+                                        <div class="wpreplai-locked-input">On</div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="wpreplai-locked-overlay">
+                                <div class="wpreplai-upsell-box">
+                                    <span class="wpreplai-upsell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                                    <strong>Help visitors before they ask</strong>
+                                    <p>Your agent notices when a visitor is comparing options, hesitating or about to leave, and offers help at the right moment.</p>
+                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                                    <a href="#account" data-tab="account" class="wpreplai-link-sm">I already have a license</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                <?php endif; ?>
 
                 <!-- Widget text -->
                 <?php if (has_action('wpreplai_settings_panel_text')) : ?>
@@ -330,40 +425,80 @@ $switch = function ($name, $checked, $label, $id = '') {
                 <?php if (has_action('wpreplai_settings_panel_account')) : ?>
                     <?php do_action('wpreplai_settings_panel_account'); ?>
                 <?php else :
+                    $agent = $o['agent_name'];
+                    $icon  = function ($d) {
+                        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+                    };
+                    // Feature cards: icon, title, text, new
+                    $features = [
+                        [$icon('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5h.01"/>'), 'Proactive nudges', $agent . ' notices when a visitor seems stuck and starts the conversation with a short, helpful message.', true],
+                        [$icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), 'Email before chat', 'Ask visitors for their email before the chat starts, so you can always follow up.', true],
+                        [$icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'), 'EU data routing', 'Keep AI processing inside the EU through OpenRouter, for GDPR. Needs an OpenRouter Business or Enterprise plan.', true],
+                        [$icon('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>'), 'Premium skills', 'Ready-made skills that give ' . $agent . ' extra abilities on your site.', false],
+                        [$icon('<path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/>'), 'Your words, any language', 'Rewrite or translate every text in the chat widget.', false],
+                        [$icon('<path d="M4 12a8 8 0 0 1 16 0"/><rect x="3" y="12" width="4" height="7" rx="1.5"/><rect x="17" y="12" width="4" height="7" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 3h-3"/>'), 'Updates and email support', 'Every new Premium feature for life, and help from us by email when you need it.', false],
+                    ];
                     $rows = [
                         ['AI support agent with your own OpenRouter key', true],
                         ['Conversations, dashboard and AI cost tracking', true],
                         ['Built-in and custom skills', true],
+                        ['Dictation (speak instead of typing)', true],
                         ['Premium skills', false],
-                        ['Require email before chat', false],
                         ['Change or translate widget text', false],
+                        ['Require email before chat', false],
+                        ['Proactive nudges', false],
+                        ['EU data routing (GDPR)', false],
                     ];
                     ?>
-                    <section class="wpreplai-card wpreplai-panel" data-panel="account" hidden>
-                        <div class="wpreplai-setting-row wpreplai-panel-head">
-                            <div><h2>Premium</h2><p>You're on the free plan. No account needed.</p></div>
-                            <span class="wpreplai-status is-open">Free plan</span>
-                        </div>
-                        <div class="wpreplai-compare">
-                            <div class="wpreplai-compare-row wpreplai-compare-head"><span>Feature</span><span>Free</span><span>Premium</span></div>
-                            <?php foreach ($rows as $row) : ?>
-                                <div class="wpreplai-compare-row">
-                                    <span><?php echo esc_html($row[0]); ?></span>
-                                    <span><?php echo wp_kses($row[1] ? $yes : '<span class="wpreplai-compare-no" aria-label="Not included">–</span>', wpreplai_allowed_icon_html()); ?></span>
-                                    <span><?php echo wp_kses($yes, wpreplai_allowed_icon_html()); ?></span>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <div class="wpreplai-price-box">
-                            <div>
-                                <span class="wpreplai-price"><?php echo esc_html(WPREPLAI_PRO_PRICE); ?> <small>per website, one time</small></span>
-                                <span class="wpreplai-muted">Lifetime updates. 30 day money back guarantee.</span>
+                    <section class="wpreplai-card wpreplai-panel wpreplai-upgrade" data-panel="account" hidden>
+                        <div class="wpreplai-upgrade-hero">
+                            <div class="wpreplai-upgrade-intro">
+                                <span class="wpreplai-upgrade-plan">You're on the free plan</span>
+                                <h2>Get more from <?php echo esc_html($agent); ?></h2>
+                                <p>Premium helps <?php echo esc_html($agent); ?> start conversations, collect emails, keep data in the EU and speak in your own words.</p>
                             </div>
-                            <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            <div class="wpreplai-upgrade-buy">
+                                <span class="wpreplai-upgrade-price"><?php echo esc_html(WPREPLAI_PRO_PRICE); ?> <small>per website, one time</small></span>
+                                <span class="wpreplai-muted">Lifetime updates. 30 day money back guarantee.</span>
+                                <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium wpreplai-upgrade-cta">Get Premium <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            </div>
                         </div>
-                        <div class="wpreplai-setting-row wpreplai-setting-group">
-                            <div><label>Already bought Premium?</label><span>Download the Pro plugin, then upload it under Plugins, Add New Plugin, Upload Plugin and activate it.</span></div>
-                            <a href="<?php echo esc_url(WPREPLAI_PRO_DOWNLOAD_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-app-btn wpreplai-app-btn-primary">Download Pro</a>
+
+                        <div class="wpreplai-upgrade-body">
+                            <div class="wpreplai-upgrade-section">
+                                <h3>What you get</h3>
+                                <div class="wpreplai-upgrade-grid">
+                                    <?php foreach ($features as $f) : ?>
+                                        <div class="wpreplai-upgrade-card">
+                                            <span class="wpreplai-upgrade-icon"><?php echo wp_kses($f[0], wpreplai_allowed_icon_html()); ?></span>
+                                            <div>
+                                                <strong><?php echo esc_html($f[1]); ?><?php if ($f[3]) : ?><span class="wpreplai-upgrade-new">NEW</span><?php endif; ?></strong>
+                                                <span><?php echo esc_html($f[2]); ?></span>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                                <span class="wpreplai-muted">Everything in Free stays included, like dictation, skills, tools, the model picker and no watermark.</span>
+                            </div>
+
+                            <details class="wpreplai-upgrade-compare" open>
+                                <summary>Compare Free and Premium <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+                                <div class="wpreplai-compare">
+                                    <div class="wpreplai-compare-row wpreplai-compare-head"><span>Feature</span><span>Free</span><span>Premium</span></div>
+                                    <?php foreach ($rows as $row) : ?>
+                                        <div class="wpreplai-compare-row">
+                                            <span><?php echo esc_html($row[0]); ?></span>
+                                            <span><?php echo wp_kses($row[1] ? $yes : '<span class="wpreplai-compare-no" aria-label="Not included">–</span>', wpreplai_allowed_icon_html()); ?></span>
+                                            <span><?php echo wp_kses($yes, wpreplai_allowed_icon_html()); ?></span>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </details>
+
+                            <div class="wpreplai-setting-row wpreplai-upgrade-owned">
+                                <div><label>Already bought Premium?</label><span>Download the Pro plugin, then upload it under Plugins, Add New Plugin, Upload Plugin and activate it.</span></div>
+                                <a href="<?php echo esc_url(WPREPLAI_PRO_DOWNLOAD_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-app-btn wpreplai-app-btn-primary"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Pro</a>
+                            </div>
                         </div>
                     </section>
                 <?php endif; ?>

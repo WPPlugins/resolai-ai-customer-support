@@ -47,6 +47,7 @@ usort($skills, function ($a, $b) {
                     $on      = (bool) $skill['is_enabled'];
                     $used    = $usage[$skill['name']] ?? 0;
                     $url     = $edit_url . '&skill=' . urlencode($skill['name']);
+                    $update  = WpReplai_SkillTemplates::getInstance()->update_for($skill);
                     ?>
                     <div class="wpreplai-skill-row<?php echo $on ? '' : ' is-off'; ?>">
                         <span class="wpreplai-skill-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
@@ -54,13 +55,18 @@ usort($skills, function ($a, $b) {
                             <div>
                                 <a href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
                                 <span class="wpreplai-tag<?php echo $skill['is_builtin'] ? ' is-builtin' : ''; ?>"><?php echo $skill['is_builtin'] ? 'Built-in' : 'Custom'; ?></span>
+                                <?php if ($update) : ?><span class="wpreplai-tag is-update">Update available</span><?php endif; ?>
                             </div>
                             <span><?php echo esc_html($skill['description']); ?></span>
                         </div>
                         <?php /* translators: %s: a number */ ?>
                         <span class="wpreplai-skill-usage"><?php echo $used ? esc_html(sprintf(_n('Used in %s chat', 'Used in %s chats', $used, 'resolai-ai-customer-support'), number_format_i18n($used))) : 'Not used yet'; ?></span>
                         <button type="button" role="switch" class="wpreplai-switch wpreplai-skill-switch" aria-checked="<?php echo $on ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr('Enable ' . $label); ?>" data-skill="<?php echo esc_attr($skill['name']); ?>"><span></span></button>
-                        <a href="<?php echo esc_url($url); ?>" class="wpreplai-app-btn wpreplai-app-btn-secondary wpreplai-skill-action"><?php echo $skill['is_builtin'] ? 'View' : 'Edit'; ?></a>
+                        <?php if ($update) : ?>
+                            <a href="<?php echo esc_url($url . '&update=1'); ?>" class="wpreplai-app-btn wpreplai-app-btn-primary wpreplai-skill-action">Update</a>
+                        <?php else : ?>
+                            <a href="<?php echo esc_url($url); ?>" class="wpreplai-app-btn wpreplai-app-btn-secondary wpreplai-skill-action"><?php echo $skill['is_builtin'] ? 'View' : 'Edit'; ?></a>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
 

@@ -41,6 +41,24 @@ class WpReplai_SkillTemplates {
         return apply_filters('wpreplai_skill_templates', $this->get_free());
     }
 
+    // The template a saved skill came from, when that template now has tools the skill is missing.
+    // Skills are saved as a copy, so a skill imported before a plugin update keeps the old tool list.
+    function update_for(array $skill): ?array {
+        if ($skill['is_builtin']) return null;
+
+        $skills = wpReplai_Skills::getInstance();
+        $have   = array_column(array_column($skills->get_tools($skill['body']), 'function'), 'name');
+
+        foreach ($this->get_all() as $t) {
+            if ($skill['name'] !== $t['id'] && $skill['name'] !== WpReplai_SkillsAdmin::slug($t['label'])) continue;
+
+            $latest = array_column(array_column($skills->get_tools($t['body']), 'function'), 'name');
+            return array_diff($latest, $have) ? $t : null;
+        }
+
+        return null;
+    }
+
     // Premium templates listed on the Skills screen when Pro isn't installed. Their content lives in the Pro plugin.
     function get_premium_teasers(): array {
         return [
@@ -49,6 +67,7 @@ class WpReplai_SkillTemplates {
             ['id' => 'product-comparison', 'label' => 'Product Comparison', 'category' => 'Sales', 'description' => 'Compare plans or products to help visitors choose.'],
             ['id' => 'upgrade-paths', 'label' => 'Upgrade Paths', 'category' => 'Sales', 'description' => 'How to upgrade, what changes, and what it costs.'],
             ['id' => 'web-design-quotation', 'label' => 'Web Design Quotation', 'category' => 'Sales', 'description' => 'Guide visitors through requesting a web design quote by collecting project details step by step.'],
+            ['id' => 'woocommerce', 'label' => 'WooCommerce Store', 'category' => 'Sales', 'description' => 'Find products, choose options, add to cart, check shipping and look up orders, all in the chat.'],
         ];
     }
 

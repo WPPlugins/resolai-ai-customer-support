@@ -15,11 +15,13 @@
     if (roleInput) {
         const roleCount = document.getElementById('ob-role-count');
         const createBtn = document.getElementById('ob-create-agent');
+        const createHint = document.getElementById('ob-create-hint');
 
         roleInput.addEventListener('input', function () {
             const empty = !this.value.trim();
             roleCount.textContent = this.value.length;
             createBtn.disabled = empty;
+            createHint.hidden = !empty;
         });
     }
 })();

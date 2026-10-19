@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
 
 $agent_name = get_option('wpreplai_agent_name', '');
 $color      = sanitize_hex_color(get_option('wpreplai_primary_color', '#ff7304')) ?: '#ff7304';
-$model      = get_option('wpreplai_model', 'openai/gpt-5.1');
+$model      = get_option('wpreplai_model', 'deepseek/deepseek-v4.1-flash');
 $email      = get_option('wpreplai_support_email', get_option('admin_email', ''));
 $role       = get_option('wpreplai_agent_role', '');
 $biz_name   = get_option('wpreplai_business_name', '');
@@ -39,19 +39,25 @@ $name_shown = $agent_name ?: 'Your agent';
 
                 <?php include dirname(__DIR__) . '/screens/api-key.php'; ?>
 
-                <div class="wpreplai-ob-row">
-                    <div class="wpreplai-ob-field">
-                        <label for="ob-model">AI model</label>
-                        <select id="ob-model" name="model">
-                            <?php foreach (wpreplai_models() as $value => $label) : ?>
-                                <option value="<?php echo esc_attr($value); ?>" <?php selected($model, $value); ?>><?php echo esc_html($label); ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="wpreplai-ob-field">
-                        <label for="ob-support-email">Escalation email</label>
-                        <input type="email" id="ob-support-email" name="support_email" placeholder="support@yourdomain.com" value="<?php echo esc_attr($email); ?>">
-                    </div>
+                <?php
+                $kind = 'chat';
+                $p    = [
+                    'name'   => 'model',
+                    'id'     => 'ob-model',
+                    'value'  => $model,
+                    'label'  => 'AI model',
+                    'side'   => 'Answers chats and runs skills',
+                    'search' => 'Search models that support tools',
+                    'unit'   => 'Per 1M tokens, in · out',
+                    'note'   => 'Only models that can use tools are listed, because your agent needs tools to search your site and run skills. Prices come from OpenRouter and update daily.',
+                    'hint'   => 'Your OpenRouter credits pay for every chat.',
+                ];
+                include dirname(__DIR__) . '/screens/model-picker.php';
+                ?>
+
+                <div class="wpreplai-ob-field">
+                    <label for="ob-support-email">Escalation email</label>
+                    <input type="email" id="ob-support-email" name="support_email" placeholder="support@yourdomain.com" value="<?php echo esc_attr($email); ?>">
                 </div>
 
                 <div class="wpreplai-ob-field">
@@ -69,6 +75,7 @@ $name_shown = $agent_name ?: 'Your agent';
                         Back
                     </a>
                     <div class="wpreplai-ob-submit">
+                        <span class="wpreplai-ob-help" id="ob-create-hint"<?php echo trim($role) ? ' hidden' : ''; ?>>Add instructions to continue</span>
                         <button type="submit" id="ob-create-agent" class="wpreplai-ob-btn wpreplai-ob-btn-sm"<?php disabled(!trim($role)); ?>>
                             Create agent
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

@@ -62,7 +62,7 @@
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
-        saveBtn.disabled = true;
+        wpreplaiBusy(saveBtn, true);
 
         fetch(wpreplaiAdmin.ajax_url, { method: 'POST', body: new FormData(form) })
             .then(r => r.json())
@@ -71,6 +71,6 @@
                 else alert((data.data && data.data.message) || 'Failed to save settings.');
             })
             .catch(() => alert('Something went wrong. Please try again.'))
-            .finally(() => { saveBtn.disabled = false; });
+            .finally(() => wpreplaiBusy(saveBtn, false));
     });
 })();

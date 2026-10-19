@@ -11,15 +11,16 @@ $name        = get_option('wpreplai_agent_name', 'Support Agent');
 $biz         = get_option('wpreplai_business_name', '');
 $color       = sanitize_hex_color(get_option('wpreplai_primary_color', '#ff7304')) ?: '#ff7304';
 $avatar      = wpreplai_agent_avatar_html();
-$welcome     = get_option('wpreplai_show_welcome_message', '1') === '1' ? get_option('wpreplai_welcome_message', 'Hi! How can I help you today?') : '';
-$greeting    = get_option('wpreplai_show_greeting', '1') === '1' ? get_option('wpreplai_greeting_message', '') : '';
-$questions   = array_filter(array_map('trim', explode("\n", get_option('wpreplai_quick_questions', ''))));
-$placeholder = get_option('wpreplai_msg_placeholder', '') ?: "Ask {$name} anything...";
+$welcome     = get_option('wpreplai_show_welcome_message', '1') === '1' ? wpreplai_owner_text('welcome', get_option('wpreplai_welcome_message', __('Hi! How can I help you today?', 'resolai-ai-customer-support'))) : '';
+$greeting    = get_option('wpreplai_show_greeting', '1') === '1' ? wpreplai_owner_text('greeting', get_option('wpreplai_greeting_message', '')) : '';
+$questions   = array_filter(array_map('trim', explode("\n", wpreplai_owner_text('questions', get_option('wpreplai_quick_questions', '')))));
+$placeholder = wpreplai_owner_text('placeholder', get_option('wpreplai_msg_placeholder', '')) ?: wpreplai_text('placeholder');
 $send_label  = wpreplai_text('send');
 $consent     = get_option('wpreplai_require_consent', '0') === '1';
 $privacy_url = get_option('wpreplai_privacy_url', '');
-$consent_msg = get_option('wpreplai_consent_message', 'By continuing, you agree to our privacy policy.');
+$consent_msg = wpreplai_owner_text('consent', get_option('wpreplai_consent_message', __('By continuing, you agree to our privacy policy.', 'resolai-ai-customer-support')));
 $powered     = wpreplai_show_credit();
+$dictation   = get_option('wpreplai_dictation_enabled', '0') === '1';
 
 $icon = [
     'chevron' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
@@ -29,12 +30,14 @@ $icon = [
     'close'   => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     'chat'    => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     'send'    => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    'mic'     => '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    'check'   => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
     'lock'    => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
 ];
 ?>
 <div id="wpreplai-root" style="--wr-brand: <?php echo esc_attr($color); ?>">
 
-    <section id="wpreplai-widget" class="wr-panel" aria-label="<?php echo esc_attr('Chat with ' . $name); ?>" hidden>
+    <section id="wpreplai-widget" class="wr-panel" aria-label="<?php echo esc_attr(wpreplai_text('panel')); ?>" hidden>
 
         <!-- Current chat -->
         <div class="wr-view" data-view="chat">
@@ -78,13 +81,32 @@ $icon = [
             <?php do_action('wpreplai_widget_before_composer'); ?>
 
             <form class="wr-foot" id="wpreplai-form">
+                <?php if ($dictation) : ?>
+                    <div class="wr-mic-note" id="wpreplai-mic-note" role="alert" hidden><span></span><button type="button" aria-label="<?php echo esc_attr(wpreplai_text('dismiss')); ?>"><?php echo wp_kses($icon['close'], wpreplai_allowed_icon_html()); ?></button></div>
+                    <div class="wr-dictate" id="wpreplai-dictate" hidden>
+                        <div class="wr-dictate-heard" aria-live="polite"></div>
+                        <div class="wr-dictate-row">
+                            <span class="wr-rec-dot"></span>
+                            <span class="wr-dictate-label"><?php echo esc_html(wpreplai_text('listening')); ?></span>
+                            <span class="wr-wave" aria-hidden="true"><?php foreach ([6, 10, 16, 22, 14, 8, 18, 24, 12, 6, 10, 20, 16, 8, 14, 22, 10, 6, 12, 18, 8, 6] as $i => $h) : ?><span style="height:<?php echo (int) $h; ?>px;animation-delay:<?php echo esc_attr(($i % 7) * 0.09); ?>s"></span><?php endforeach; ?></span>
+                            <span class="wr-dictate-clock"></span>
+                            <button type="button" class="wr-dictate-cancel" aria-label="<?php echo esc_attr(wpreplai_text('dictate_cancel')); ?>"><?php echo wp_kses($icon['close'], wpreplai_allowed_icon_html()); ?></button>
+                            <button type="button" class="wr-dictate-done" aria-label="<?php echo esc_attr(wpreplai_text('dictate_done')); ?>"><?php echo wp_kses($icon['check'], wpreplai_allowed_icon_html()); ?></button>
+                        </div>
+                        <div class="wr-dictate-wait"><span class="wr-spin"></span><?php echo esc_html(wpreplai_text('transcribing')); ?></div>
+                    </div>
+                    <p class="wr-dictate-warn" id="wpreplai-dictate-warn" hidden></p>
+                <?php endif; ?>
                 <div class="wr-composer">
                     <label for="wpreplai-input" class="wr-sr"><?php echo esc_html(wpreplai_text('message')); ?></label>
                     <textarea id="wpreplai-input" rows="1" placeholder="<?php echo esc_attr($placeholder); ?>"></textarea>
+                    <?php if ($dictation) : ?>
+                        <button type="button" class="wr-mic" id="wpreplai-mic" aria-label="<?php echo esc_attr(wpreplai_text('dictate')); ?>" hidden><?php echo wp_kses($icon['mic'], wpreplai_allowed_icon_html()); ?></button>
+                    <?php endif; ?>
                     <button type="submit" class="wr-send" id="wpreplai-send" aria-label="<?php echo esc_attr($send_label); ?>" disabled><?php echo wp_kses($icon['send'], wpreplai_allowed_icon_html()); ?></button>
                 </div>
                 <?php if ($powered) : ?>
-                    <a class="wr-powered" href="https://wpreplai.com" target="_blank" rel="noopener noreferrer"><?php echo esc_html('Powered by ' . wpreplai_brand()['name']); ?></a>
+                    <a class="wr-powered" href="https://wpreplai.com" target="_blank" rel="noopener noreferrer"><?php echo esc_html(sprintf(wpreplai_text('powered'), wpreplai_brand()['name'])); ?></a>
                 <?php endif; ?>
             </form>
         </div>

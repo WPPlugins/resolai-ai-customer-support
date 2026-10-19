@@ -19,6 +19,13 @@ if ($skill) {
     $description = $skill['description'];
     $body        = $skill['body'];
     $enabled     = (bool) $skill['is_enabled'];
+
+    // Update: load the latest template into the editor. Nothing is saved until the owner saves.
+    $latest = !empty($_GET['update']) ? WpReplai_SkillTemplates::getInstance()->update_for($skill) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only changes what the editor shows
+    if ($latest) {
+        $description = $latest['description'];
+        $body        = $latest['body'];
+    }
 } else {
     $label       = $template['label'] ?? '';
     $description = $template['description'] ?? '';
@@ -59,6 +66,17 @@ $tools   = [
         <div class="wpreplai-row wpreplai-row-top">
             <form id="wpreplai-skill-form" class="wpreplai-card wpreplai-skill-form wpreplai-grow" novalidate>
                 <input type="hidden" name="original_name" value="<?php echo esc_attr($skill['name'] ?? ''); ?>">
+
+                <?php if (!empty($latest)) : ?>
+                    <p class="wpreplai-notice-inline">This is the latest version of the <?php echo esc_html($latest['label']); ?> template, with new tools. Copy back anything you had filled in, like your store details, then save. Your old version stays until you save.</p>
+                <?php endif; ?>
+
+                <?php
+                // Other plugins can warn about a skill, e.g. Pro when its WooCommerce skill can't run
+                $warning = $skill ? (string) apply_filters('wpreplai_skill_warning', '', $skill) : '';
+                if ($warning) : ?>
+                    <p class="wpreplai-notice-inline is-warning" role="alert"><?php echo wp_kses($warning, ['a' => ['href' => []], 'strong' => []]); ?></p>
+                <?php endif; ?>
 
                 <?php if ($is_builtin) : ?>
                     <p class="wpreplai-notice-inline">Built-in skills come with the plugin and can't be edited. You can switch them on or off.</p>

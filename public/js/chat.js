@@ -30,6 +30,7 @@
     let waiting       = false;
     let hasMessages   = false;
     let consentGiven  = !consent || store.get('wpreplai_consent_given') === '1';
+    let opener        = '';
 
     store.set('wpreplai_session', sessionId);
 
@@ -80,6 +81,7 @@
                 loadHistory();
             }
             showView('chat');
+            resizeInput(); // A saved draft can only be measured once the chat shows
         } else {
             launcher.focus();
         }
@@ -158,6 +160,11 @@
     // ── Messages ──
     function scrollDown(el) { el.scrollTop = el.scrollHeight; }
 
+    // Show a new reply from its first line, so a long answer isn't read from the end
+    function scrollToReply(el, row) {
+        el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
+    }
+
     function addUser(list, text) {
         const div = document.createElement('div');
         div.className = 'wr-msg-user';
@@ -184,9 +191,35 @@
         return row;
     }
 
+    // Typing dots. When the answer takes a moment the agent is usually looking things up, so after
+    // a second and a half the bubble and the header say "Looking into it" and the avatar's eyes read.
     function addTyping() {
-        const row = addAgent(messages, '<span></span><span></span><span></span>', { className: 'wr-typing' });
-        row.querySelector('.wr-typing').setAttribute('aria-label', t.typing);
+        const row    = addAgent(messages, '<span class="wr-dots"><span></span><span></span><span></span></span>', { className: 'wr-typing' });
+        const bubble = row.querySelector('.wr-typing');
+        const status = panel.querySelector('[data-view="chat"] .wr-head-text span:last-child');
+        const before = status ? status.textContent : '';
+        bubble.setAttribute('aria-label', t.typing);
+
+        const timer = setTimeout(() => {
+            bubble.appendChild(el('span', 'wr-typing-text', t.reading));
+            row.classList.add('is-reading');
+            if (status) {
+                status.textContent = t.reading + '...';
+                status.classList.add('is-reading');
+            }
+            scrollDown(messages);
+        }, 1500);
+
+        // Put the header back when the typing bubble goes
+        const remove = row.remove.bind(row);
+        row.remove = () => {
+            clearTimeout(timer);
+            if (status) {
+                status.textContent = before;
+                status.classList.remove('is-reading');
+            }
+            remove();
+        };
         return row;
     }
 
@@ -208,6 +241,60 @@
         scrollDown(messages);
     }
 
+    // ── Cards under a reply, drawn by other plugins (Pro: products, orders...) ──
+    // A plugin registers a draw function per card type: wpreplaiCards[type] = (card, chat, live) => element
+    // live is true for a new reply and false when a conversation is shown again, so a card never repeats an action
+    window.wpreplaiCards = window.wpreplaiCards || {};
+
+    // Pages the agent read for a reply: "Read 3 pages", which opens the list
+    window.wpreplaiCards.pages = function (card) {
+        const pages = card.pages || [];
+        if (!pages.length) return null;
+
+        const box  = el('div', 'wr-pages');
+        const chip = el('button', 'wr-pages-chip');
+        chip.type = 'button';
+        chip.setAttribute('aria-expanded', 'false');
+
+        const thumbs = el('span', 'wr-pages-thumbs');
+        pages.slice(0, 3).forEach(() => thumbs.appendChild(el('span', 'wr-pages-thumb')));
+        chip.append(thumbs, document.createTextNode(pages.length === 1 ? t.read_page : t.read_pages.replace('%d', pages.length)), el('span', 'wr-pages-arrow'));
+
+        const list = el('ul', 'wr-pages-list');
+        list.hidden = true;
+        pages.forEach(page => {
+            const item = el('li');
+            const link = el('a', 'wr-pages-link');
+            link.href = page.url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            const text = el('span', 'wr-pages-text');
+            text.append(el('span', 'wr-pages-title', page.title), el('span', 'wr-pages-url', page.short));
+            link.append(el('span', 'wr-pages-icon'), text, el('span', 'wr-pages-out', '↗'));
+            item.appendChild(link);
+            list.appendChild(item);
+        });
+
+        chip.addEventListener('click', () => {
+            list.hidden = !list.hidden;
+            chip.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
+            if (!list.hidden) list.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+
+        box.append(chip, list);
+        return box;
+    };
+    const chatApi = { send: text => send(text), post };
+
+    function addCards(list, cards, live) {
+        (cards || []).forEach(card => {
+            const draw = window.wpreplaiCards[card.type];
+            const node = draw ? draw(card, chatApi, !!live) : null;
+            if (node) list.appendChild(node);
+        });
+        scrollDown(list);
+    }
+
     function plainText(html) {
         const div = document.createElement('div');
         div.innerHTML = html;
@@ -226,6 +313,7 @@
             markHasMessages();
             data.data.history.forEach(msg => {
                 if (msg.role === 'assistant') addAgent(messages, msg.content);
+                else if (msg.role === 'cards') addCards(messages, msg.cards);
                 else addUser(messages, msg.content);
             });
         });
@@ -241,7 +329,18 @@
         input.style.height = Math.min(input.scrollHeight, 120) + 'px';
     }
 
-    input.addEventListener('input', () => { resizeInput(); updateSend(); });
+    input.addEventListener('input', () => { resizeInput(); updateSend(); saveDraft(); });
+
+    // ── Unsent message: kept for this browser tab, so a refresh or a click to another page doesn't lose it ──
+    function saveDraft() {
+        try {
+            if (input.value.trim()) sessionStorage.setItem('wpreplai_draft', input.value);
+            else sessionStorage.removeItem('wpreplai_draft');
+        } catch (e) {}
+    }
+
+    try { input.value = sessionStorage.getItem('wpreplai_draft') || ''; } catch (e) {}
+    updateSend();
 
     input.addEventListener('keydown', e => {
         if (e.key === 'Enter' && !e.shiftKey && !isTouch) {
@@ -278,21 +377,31 @@
 
         input.value = '';
         resizeInput();
+        saveDraft();
         waiting = true;
         updateSend();
 
         const typing = addTyping();
 
-        post('wpreplai_chat', { session_id: sessionId, message: text, page: window.location.pathname, visitor_email: store.get('wpreplai_visitor_email') || '' })
+        const data = { session_id: sessionId, message: text, page: window.location.pathname, visitor_email: store.get('wpreplai_visitor_email') || '' };
+        if (opener) {
+            data.opener = opener;
+            opener = '';
+        }
+
+        post('wpreplai_chat', data)
             .then(data => {
                 typing.remove();
                 if (data.success && data.data.message) {
-                    addAgent(messages, data.data.message);
+                    const reply = addAgent(messages, data.data.message);
+                    addCards(messages, data.data.cards, true);
+                    root.dispatchEvent(new CustomEvent('wpreplai:reply', { detail: { text: data.data.text } }));
                     saveSession({ last: plainText(data.data.message).slice(0, 120) });
                     if (data.data.handed_off) {
                         addHandoffCard();
                         saveSession({ handed: true });
                     }
+                    scrollToReply(messages, reply);
                 } else {
                     addAgent(messages, (data.data && data.data.message) || t.error, { text: true, className: 'is-error' });
                 }
@@ -323,14 +432,19 @@
         rate.className = 'wr-rate';
         rate.innerHTML =
             '<span class="wr-rate-title"></span>' +
-            '<div class="wr-stars" role="group" aria-label="Rate this chat">' +
+            '<div class="wr-stars" role="group">' +
                 [1, 2, 3, 4, 5].map(n =>
-                    '<button type="button" class="wr-star" data-rating="' + n + '" aria-label="' + n + (n === 1 ? ' star' : ' stars') + '">' +
+                    '<button type="button" class="wr-star" data-rating="' + n + '">' +
                     '<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.6 5.5 6 .8c.6.1.9.9.4 1.3l-4.4 4.2 1.1 6c.1.6-.5 1.1-1.1.8L12 18.6l-5.4 2.8c-.6.3-1.2-.2-1.1-.8l1.1-6-4.4-4.2c-.5-.4-.2-1.2.4-1.3l6-.8z"/></svg></button>'
                 ).join('') +
             '</div>' +
             '<span class="wr-rate-thanks" role="status"></span>';
         rate.querySelector('.wr-rate-title').textContent = t.rate_ask;
+        rate.querySelector('.wr-stars').setAttribute('aria-label', t.rate_group);
+        rate.querySelectorAll('.wr-star').forEach(star => {
+            const n = +star.dataset.rating;
+            star.setAttribute('aria-label', n === 1 ? t.rate_star : t.rate_stars.replace('%d', n));
+        });
         rate.querySelector('.wr-rate-thanks').textContent = t.rate_hint;
 
         const start = document.createElement('button');
@@ -426,7 +540,7 @@
         document.getElementById('wpreplai-past-title').textContent = session.title || t.list_title;
         document.getElementById('wpreplai-past-date').textContent = longDate(session.date);
         pastEl.innerHTML = '';
-        const loading = addAgent(pastEl, '<span></span><span></span><span></span>', { className: 'wr-typing' });
+        const loading = addAgent(pastEl, '<span class="wr-dots"><span></span><span></span><span></span></span>', { className: 'wr-typing' });
         showView('past');
 
         post('wpreplai_get_history', { session_id: session.id }).then(data => {
@@ -434,6 +548,7 @@
             const history = data.success ? data.data.history : [];
             history.forEach(msg => {
                 if (msg.role === 'assistant') addAgent(pastEl, msg.content);
+                else if (msg.role === 'cards') addCards(pastEl, msg.cards);
                 else addUser(pastEl, msg.content);
             });
             if (!history.length) pastEl.appendChild(el('p', 'wr-empty', t.gone));
@@ -456,6 +571,31 @@
     function longDate(ms) {
         return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     }
+
+    // ── For other plugins (Pro: proactive nudges) ──
+    window.wpreplai = {
+        isOpen: () => !panel.hidden,
+        // A chat already started in this browser: from this page or an earlier one
+        hasChat: () => hasMessages || getSessions().some(s => s.id === sessionId),
+        open: () => setOpen(true),
+        // Open a new chat that starts with a suggestion the visitor accepted. The server looks up
+        // the suggestion by its ID when the visitor sends their first message. reply, when given,
+        // is sent for the visitor straight away (the button they tapped).
+        openWith: (id, message, label, reply) => {
+            if (window.wpreplai.hasChat()) {
+                setOpen(true);
+                return;
+            }
+            historyLoaded = true;
+            setOpen(true);
+            markHasMessages();
+            if (label) messages.appendChild(el('div', 'wr-divider', label));
+            addAgent(messages, message, { text: true });
+            saveSession({ title: message.slice(0, 80), last: message.slice(0, 120) });
+            opener = id;
+            if (reply) send(reply);
+        },
+    };
 
     updateSend();
 })();

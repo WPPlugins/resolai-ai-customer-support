@@ -102,7 +102,7 @@ class WpReplai_Onboarding {
         update_option('wpreplai_avatar_style',  array_key_exists($style, wpreplai_avatar_styles()) ? $style : 'mark');
         update_option('wpreplai_primary_color', sanitize_hex_color(wp_unslash($_POST['primary_color'] ?? '')) ?: '#ff7304');
         update_option('wpreplai_api_key',       sanitize_text_field(wp_unslash($_POST['api_key'] ?? '')));
-        update_option('wpreplai_model',         array_key_exists($model, wpreplai_models()) ? $model : 'openai/gpt-5.1');
+        update_option('wpreplai_model',         wpreplai_is_known_model('chat', $model) ? $model : 'deepseek/deepseek-v4.1-flash');
         update_option('wpreplai_support_email', sanitize_email(wp_unslash($_POST['support_email'] ?? '')));
         update_option('wpreplai_agent_role',    sanitize_textarea_field(wp_unslash($_POST['agent_role'] ?? '')));
 

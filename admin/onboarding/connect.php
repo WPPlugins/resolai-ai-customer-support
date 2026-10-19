@@ -14,8 +14,8 @@ $check = function ($color) {
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' . $color . '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 };
 
-$free_points    = ['AI agent with your own OpenRouter key', 'Conversations, dashboard and cost tracking', 'Built-in and custom skills'];
-$premium_points = ['Everything in Free', 'Premium skills and widget text', 'Email step before chat'];
+$free_points    = ['AI agent with your own OpenRouter key', 'Conversations, dashboard and cost tracking', 'Pick any OpenRouter model, even free ones', 'Skills and developer tools', 'Dictation, so visitors can just talk'];
+$premium_points = ['Everything in Free', 'Proactive nudges that start the conversation', 'Email before chat and EU data routing', 'Premium skills and editable widget text'];
 ?>
 <div class="wpreplai-ob">
     <?php $this->render_header('Exit setup'); ?>
@@ -26,7 +26,7 @@ $premium_points = ['Everything in Free', 'Premium skills and widget text', 'Emai
             <div class="wpreplai-ob-plans-head">
                 <div class="wpreplai-ob-eyebrow">STEP 1 OF 4</div>
                 <h1>How would you like to start?</h1>
-                <p>Start free, or get Premium to unlock more. You can upgrade anytime later.</p>
+                <p>Use <?php echo esc_html(wpreplai_brand()['name']); ?> free, or get Premium to unlock more. You can upgrade anytime later.</p>
             </div>
 
             <div class="wpreplai-ob-plan-grid">
@@ -49,7 +49,7 @@ $premium_points = ['Everything in Free', 'Premium skills and widget text', 'Emai
                         <?php if ($pro_active) : ?>
                             <p>Premium is installed and active on <strong><?php echo esc_html($site); ?></strong>.</p>
                         <?php else : ?>
-                            <p>Get the Pro plugin on wpreplai.com, then upload it under Plugins on <strong><?php echo esc_html($site); ?></strong>. It's a separate plugin.</p>
+                            <p>Get a license on wpreplai.com, then download WP Replai Pro and upload it under Plugins on <strong><?php echo esc_html($site); ?></strong>.</p>
                         <?php endif; ?>
                     </div>
                     <ul>
@@ -62,7 +62,10 @@ $premium_points = ['Everything in Free', 'Premium skills and widget text', 'Emai
                             <a href="<?php echo esc_url($next_url); ?>" class="wpreplai-ob-plan-btn is-dark">Continue with Premium <?php echo wp_kses($arrow, wpreplai_allowed_icon_html()); ?></a>
                         <?php else : ?>
                             <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-ob-plan-btn is-dark">Get Premium <?php echo wp_kses($arrow, wpreplai_allowed_icon_html()); ?></a>
-                            <a href="<?php echo esc_url(WPREPLAI_PRO_DOWNLOAD_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-ob-small-link">Already bought? Download Pro</a>
+                            <div class="wpreplai-ob-plan-links">
+                                <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-ob-small-link">Compare Free and Premium</a>
+                                <a href="<?php echo esc_url(WPREPLAI_PRO_DOWNLOAD_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-ob-small-link">Already bought? Download Pro</a>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </section>

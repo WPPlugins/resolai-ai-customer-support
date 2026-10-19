@@ -29,6 +29,7 @@ $skills  = $db->get_top_skills($range);
 $recent  = $db->get_recent_sessions(5);
 $storage = $db->get_storage();
 $credits = WpReplai_Dashboard::getInstance()->get_credits();
+$review  = WpReplai_Dashboard::getInstance()->review_request_chats();
 
 $range_label = 'Last ' . $range . ' days';
 $kpis = [
@@ -60,6 +61,23 @@ $ext_icon     = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" str
     <?php WpReplai_Admin::getInstance()->render_header(); ?>
 
     <main class="wpreplai-app-main">
+        <?php if ($review) : ?>
+            <section class="wpreplai-review" id="wpreplai-review" aria-label="Review request">
+                <span class="wpreplai-review-stars" aria-hidden="true"><?php echo wp_kses(str_repeat('<svg width="15" height="15" viewBox="0 0 24 24" fill="#FF7304" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>', 5), wpreplai_allowed_icon_html()); ?></span>
+                <div class="wpreplai-review-text">
+                    <strong>Enjoying <?php echo esc_html(wpreplai_brand()['name']); ?>? <?php echo esc_html(sprintf('%s answered %s chats for you in the last 30 days.', $name, number_format_i18n($review))); ?></strong>
+                    <span>A quick review on WordPress.org helps other site owners find us. It takes about a minute.</span>
+                </div>
+                <div class="wpreplai-review-actions">
+                    <a href="https://wordpress.org/support/plugin/resolai-ai-customer-support/reviews/#new-post" target="_blank" rel="noopener noreferrer" class="wpreplai-app-btn wpreplai-app-btn-primary">Leave a review <?php echo wp_kses($ext_icon, wpreplai_allowed_icon_html()); ?></a>
+                    <button type="button" class="wpreplai-review-later" data-review="later">Maybe later</button>
+                    <button type="button" class="wpreplai-review-did" data-review="done">I already did</button>
+                </div>
+                <button type="button" class="wpreplai-review-close" data-review="later" aria-label="Dismiss">&times;</button>
+            </section>
+            <div class="wpreplai-review-note" id="wpreplai-review-note" role="status" hidden><span></span><button type="button" aria-label="Close">&times;</button></div>
+        <?php endif; ?>
+
         <div class="wpreplai-app-title-row">
             <div class="wpreplai-app-title">
                 <h1>Dashboard</h1>

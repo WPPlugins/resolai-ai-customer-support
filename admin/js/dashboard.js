@@ -31,3 +31,32 @@
         .catch(() => render(!on));
     });
 })();
+
+(function () {
+    'use strict';
+
+    // Review request: Maybe later and I already did hide it and say what happens next.
+    // Leave a review only opens WordPress.org, so the bar stays until they say they did it.
+    const review = document.getElementById('wpreplai-review');
+    if (!review) return;
+
+    const note = document.getElementById('wpreplai-review-note');
+
+    review.addEventListener('click', e => {
+        const choice = e.target.closest('[data-review]');
+        if (!choice) return;
+
+        const later = choice.dataset.review === 'later';
+        review.hidden = true;
+        note.querySelector('span').textContent = later ? 'No problem. We\u2019ll ask again in a couple of weeks.' : 'Thank you! It means a lot to a small team.';
+        note.hidden = false;
+
+        fetch(wpreplaiAdmin.ajax_url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ action: 'wpreplai_review', nonce: wpreplaiAdmin.nonce, choice: later ? 'later' : 'done' }),
+        });
+    });
+
+    note.querySelector('button').addEventListener('click', () => { note.hidden = true; });
+})();

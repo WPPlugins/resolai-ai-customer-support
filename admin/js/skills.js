@@ -161,7 +161,7 @@
             return;
         }
 
-        saveBtn.disabled = true;
+        wpreplaiBusy(saveBtn, true);
 
         post('wpreplai_save_skill', {
             label:         label.value,
@@ -173,7 +173,7 @@
         .then(data => {
             if (data.success && data.data.redirect) {
                 window.location.href = data.data.redirect;
-                return;
+                return new Promise(() => {}); // keep loading until the new page opens
             }
             if (data.success) {
                 saved.hidden = false;
@@ -188,7 +188,7 @@
             }
         })
         .catch(() => alert('Something went wrong. Please try again.'))
-        .finally(() => { saveBtn.disabled = false; });
+        .finally(() => wpreplaiBusy(saveBtn, false));
     });
 
     // Delete
@@ -197,10 +197,19 @@
         del.addEventListener('click', function () {
             if (!confirm('Delete this skill? This cannot be undone.')) return;
 
+            wpreplaiBusy(del, true);
             post('wpreplai_delete_skill', { skill: del.dataset.skill })
                 .then(data => {
-                    if (data.success) window.location.href = data.data.redirect;
-                    else alert((data.data && data.data.message) || 'Failed to delete skill.');
+                    if (data.success) {
+                        window.location.href = data.data.redirect;
+                        return;
+                    }
+                    wpreplaiBusy(del, false);
+                    alert((data.data && data.data.message) || 'Failed to delete skill.');
+                })
+                .catch(() => {
+                    wpreplaiBusy(del, false);
+                    alert('Something went wrong. Please try again.');
                 });
         });
     }

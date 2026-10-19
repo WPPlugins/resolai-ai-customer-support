@@ -30,7 +30,8 @@ class WpReplai_SkillsAdmin {
 
     // Skills are stored by slug ("refund-policy") and shown as a title ("Refund Policy").
     static function label(string $name): string {
-        return ucwords(str_replace('-', ' ', $name));
+        // Brand names that title case gets wrong
+        return strtr(ucwords(str_replace('-', ' ', $name)), ['Woocommerce' => 'WooCommerce', 'Wordpress' => 'WordPress', 'Youtube' => 'YouTube']);
     }
 
     static function slug(string $label): string {

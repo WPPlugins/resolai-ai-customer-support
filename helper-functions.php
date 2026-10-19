@@ -49,6 +49,92 @@ function wpreplai_models() {
     ];
 }
 
+// Shown first in the model pickers, in this order. chat: the AI model, from fast and cheap to most capable.
+// stt: the dictation (speech to text) model. Both Whisper models detect 99+ languages, even from the
+// one or two word pieces dictation sends.
+function wpreplai_recommended_models($kind) {
+    return $kind === 'stt' ? [
+        'openai/whisper-large-v3'       => 'Whisper Large V3',
+        'openai/whisper-large-v3-turbo' => 'Whisper Large V3 Turbo',
+    ] : [
+        'deepseek/deepseek-v4.1-flash' => 'DeepSeek V4.1 Flash',
+        'openai/gpt-6-luna'            => 'GPT-6 Luna',
+        'anthropic/claude-haiku-5.5'   => 'Claude Haiku 5.5',
+        'google/gemini-3.8-flash'      => 'Gemini 3.8 Flash',
+        'openai/gpt-6.1-sol'           => 'GPT-6.1 Sol',
+        'anthropic/claude-sonnet-5.5'  => 'Claude Sonnet 5.5',
+    ];
+}
+
+// Models for a picker, from OpenRouter's model list, refreshed daily. chat lists models that can use
+// tools, because the agent needs them. stt lists speech to text models. Each: id, name, meta, price, rec, free.
+function wpreplai_model_catalog($kind) {
+    $kind   = $kind === 'stt' ? 'stt' : 'chat';
+    $cached = get_transient('wpreplai_models_' . $kind);
+    if (is_array($cached)) return $cached;
+
+    $query    = $kind === 'stt' ? 'output_modalities=transcription' : 'supported_parameters=tools';
+    $response = wp_remote_get('https://openrouter.ai/api/v1/models?' . $query, ['timeout' => 10]);
+    $data     = is_wp_error($response) ? [] : json_decode(wp_remote_retrieve_body($response), true);
+    $rec      = wpreplai_recommended_models($kind);
+    $list     = [];
+
+    foreach ((array) ($data['data'] ?? []) as $m) {
+        $in  = (float) ($m['pricing']['prompt'] ?? 0);
+        $out = (float) ($m['pricing']['completion'] ?? 0);
+        // Skip routers with no fixed price, and batch versions, which can't answer a live chat
+        if (empty($m['id']) || $in < 0 || $out < 0 || substr($m['id'], -6) === ':batch') continue;
+
+        // Speech models that can't take the audio browsers record (webm and m4a), return nothing,
+        // or only hear English (Nova-3), so dictation would fail for visitors
+        if ($kind === 'stt' && in_array($m['id'], [
+            'microsoft/mai-transcribe-2', 'microsoft/mai-transcribe-1.5', 'mistralai/voxtral-small-24b-2507-stt',
+            'mistralai/voxtral-mini-3b-2507', 'fish-audio/transcribe-1', 'nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b',
+            'deepgram/nova-3',
+        ], true)) continue;
+
+        $parts = explode(': ', (string) ($m['name'] ?? $m['id']), 2);
+        $name  = $parts[1] ?? $parts[0];
+        $free  = !$in && !$out;
+
+        if ($kind === 'stt') {
+            // Flat priced models are billed per second of audio, the others per token
+            $meta  = isset($parts[1]) ? $parts[0] : '';
+            $price = $out ? 'Per token' : ($in * 60 < 1 ? '$' . rtrim(rtrim(number_format($in * 60, 4), '0'), '.') . ' / min' : '');
+        } else {
+            $ctx   = (int) ($m['context_length'] ?? 0);
+            $meta  = $ctx ? ($ctx >= 1000000 ? round($ctx / 1000000, 1) . 'M' : round($ctx / 1000) . 'K') . ' context' : '';
+            $price = '$' . number_format($in * 1000000, 2) . ' · $' . number_format($out * 1000000, 2);
+        }
+
+        $list[] = ['id' => $m['id'], 'name' => $name, 'meta' => $meta, 'price' => $free ? '' : $price, 'rec' => isset($rec[$m['id']]), 'free' => $free];
+    }
+
+    if ($list) {
+        // Recommended models first, in the order above
+        $order = array_flip(array_keys($rec));
+        usort($list, function ($a, $b) use ($order) {
+            return ($order[$a['id']] ?? PHP_INT_MAX) <=> ($order[$b['id']] ?? PHP_INT_MAX);
+        });
+        set_transient('wpreplai_models_' . $kind, $list, DAY_IN_SECONDS);
+        return $list;
+    }
+
+    // OpenRouter couldn't be reached: offer the built-in list and try again in an hour
+    $names = $kind === 'stt' ? $rec : $rec + wpreplai_models();
+    foreach ($names as $id => $name) {
+        $list[] = ['id' => $id, 'name' => $name, 'meta' => '', 'price' => '', 'rec' => isset($rec[$id]), 'free' => false];
+    }
+    set_transient('wpreplai_models_' . $kind, $list, HOUR_IN_SECONDS);
+    return $list;
+}
+
+// Whether a model can be saved for a picker
+function wpreplai_is_known_model($kind, $id) {
+    if ($kind !== 'stt' && array_key_exists($id, wpreplai_models())) return true;
+    return in_array($id, array_column(wpreplai_model_catalog($kind), 'id'), true);
+}
+
 // Preset avatar styles, drawn in white on the brand color.
 function wpreplai_avatar_styles() {
     return [
@@ -77,6 +163,12 @@ function wpreplai_avatar_glyph($style, $name = '') {
     }
 
     return '<svg class="wpreplai-glyph" viewBox="0 0 24 24" aria-hidden="true">' . $inner . '</svg>';
+}
+
+// Text the site owner writes in Settings, like the welcome message and greeting. Another plugin can
+// translate it on multilingual sites (Pro: WPML and Polylang).
+function wpreplai_owner_text($key, $text) {
+    return (string) apply_filters('wpreplai_owner_text', (string) $text, $key);
 }
 
 // Tags allowed in icon and avatar markup, for wp_kses() when echoing it
@@ -116,6 +208,7 @@ function wpreplai_widget_text_groups() {
             'history'  => ['Past conversations button (screen readers)', __('Past conversations', 'resolai-ai-customer-support')],
             'open'     => ['Chat button (screen readers)', __('Open chat', 'resolai-ai-customer-support')],
             'dismiss'  => ['Close greeting bubble (screen readers)', __('Dismiss', 'resolai-ai-customer-support')],
+            'panel'    => ['Chat window (screen readers)', __('Chat with {agent}', 'resolai-ai-customer-support')],
         ],
         'Welcome screen' => [
             'heading' => ['Heading', __("Hi, I'm {agent}", 'resolai-ai-customer-support')],
@@ -125,6 +218,24 @@ function wpreplai_widget_text_groups() {
             'typing' => ['Typing indicator (screen readers)', __('{agent} is typing', 'resolai-ai-customer-support')],
             'message'=> ['Message box (screen readers)', __('Message', 'resolai-ai-customer-support')],
             'send'   => ['Send button (screen readers)', __('Send message', 'resolai-ai-customer-support')],
+            'placeholder' => ['Placeholder when none is set in Chat widget', __('Ask {agent} anything...', 'resolai-ai-customer-support')],
+            'powered'     => ['Credit under the chat (%s is the plugin name)', __('Powered by %s', 'resolai-ai-customer-support')],
+        ],
+        'Pages read' => [
+            'reading'    => ['While a reply takes a moment', __('Looking into it', 'resolai-ai-customer-support')],
+            'read_page'  => ['Button under a reply, one page', __('Read 1 page', 'resolai-ai-customer-support')],
+            'read_pages' => ['Button under a reply, several pages (%d is the number)', __('Read %d pages', 'resolai-ai-customer-support')],
+        ],
+        'Dictation' => [
+            'dictate'         => ['Mic button (screen readers)', __('Speak your message', 'resolai-ai-customer-support')],
+            'dictate_hold'    => ['Mic button tip on computers', __('Click to talk, or hold Space in the empty message box', 'resolai-ai-customer-support')],
+            'listening'       => ['While recording', __('Listening', 'resolai-ai-customer-support')],
+            'dictate_cancel'  => ['Cancel button (screen readers)', __('Cancel dictation', 'resolai-ai-customer-support')],
+            'dictate_done'    => ['Done button (screen readers)', __('Done dictating', 'resolai-ai-customer-support')],
+            'transcribing'    => ['After the visitor is done', __('Turning the last part into text...', 'resolai-ai-customer-support')],
+            'dictate_ending'  => ['Near the limit (%1$d is the seconds left, %2$s the limit)', __('%1$d seconds left. Recording stops at %2$s.', 'resolai-ai-customer-support')],
+            'mic_blocked'     => ['Microphone blocked', __("Microphone access is blocked. Allow it in your browser's site settings to dictate.", 'resolai-ai-customer-support')],
+            'dictate_failed'  => ['Speech could not be turned into text', __("Sorry, that didn't come through. Please try again or type your message.", 'resolai-ai-customer-support')],
         ],
         'Handoff to your team' => [
             'handoff_title' => ['Title', __('Talk to the team', 'resolai-ai-customer-support')],
@@ -137,6 +248,9 @@ function wpreplai_widget_text_groups() {
             'rate_ask'   => ['Question', __('How did {agent} do?', 'resolai-ai-customer-support')],
             'rate_hint'  => ['Hint before rating', __('Tap a star to rate this chat.', 'resolai-ai-customer-support')],
             'rate_thanks'=> ['Thank you text', __('Thanks! Your feedback helps us improve.', 'resolai-ai-customer-support')],
+            'rate_group' => ['Stars (screen readers)', __('Rate this chat', 'resolai-ai-customer-support')],
+            'rate_star'  => ['One star (screen readers)', __('1 star', 'resolai-ai-customer-support')],
+            'rate_stars' => ['Several stars (screen readers, %d is the number)', __('%d stars', 'resolai-ai-customer-support')],
             'start'      => ['Start new chat button', __('Start a new chat', 'resolai-ai-customer-support')],
         ],
         'Past conversations' => [

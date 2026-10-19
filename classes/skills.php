@@ -18,12 +18,13 @@ class wpReplai_Skills
     {
         // Read enabled skills from DB if available
         if (class_exists('WpReplai_DB')) {
-            $rows = WpReplai_DB::getInstance()->get_enabled_skills();
+            // Other plugins can hold back a skill that can't run right now (Pro: WooCommerce without WooCommerce)
+            $rows = array_filter(WpReplai_DB::getInstance()->get_enabled_skills(), fn($row) => apply_filters('wpreplai_skill_available', true, $row));
             if (!empty($rows)) {
-                return array_map(fn($row) => [
+                return array_values(array_map(fn($row) => [
                     'name'        => $row['name'],
                     'description' => $row['description'],
-                ], $rows);
+                ], $rows));
             }
         }
 

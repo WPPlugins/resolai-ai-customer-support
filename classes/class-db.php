@@ -184,6 +184,16 @@ class WpReplai_DB {
         ], ['session_id' => $session_id]);
     }
 
+    // Cost spent outside a chat turn, like dictation. Only for a conversation that already exists.
+    function add_cost(string $session_id, float $cost): void {
+        global $wpdb;
+
+        $session = $this->get_session($session_id);
+        if (!$session || $cost <= 0) return;
+
+        $wpdb->update($wpdb->prefix . self::SESSION_TABLE, ['cost' => (float) $session['cost'] + $cost], ['session_id' => $session_id]);
+    }
+
     // One-time upgrade step: fill skills used, tool call count and handed off for
     // conversations recorded before tracking existed, from their stored tool calls.
     function backfill_session_activity(): void {
@@ -358,15 +368,32 @@ class WpReplai_DB {
         );
     }
 
-    function get_messages(string $session_id): array {
+    // Cards shown under a reply, added by other plugins (products, orders...).
+    // Saved without a raw copy, so they are never sent back to the AI.
+    function save_cards(string $session_id, array $cards): void {
+        global $wpdb;
+
+        $wpdb->insert(
+            $wpdb->prefix . self::MESSAGE_TABLE,
+            [
+                'session_id' => $session_id,
+                'role'       => 'cards',
+                'content'    => wp_json_encode($cards),
+                'raw'        => null,
+            ]
+        );
+    }
+
+    function get_messages(string $session_id, bool $with_cards = false): array {
         global $wpdb;
 
         $table = $wpdb->prefix . self::MESSAGE_TABLE;
+        $roles = $with_cards ? "'user','assistant','cards'" : "'user','assistant'";
 
         $rows = $wpdb->get_results($wpdb->prepare(
             "SELECT role, content FROM %i
-             WHERE session_id = %s AND role IN ('user','assistant') AND content <> ''
-             ORDER BY id ASC",
+             WHERE session_id = %s AND role IN ({$roles}) AND content <> ''
+             ORDER BY id ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $roles is one of two fixed strings
             $table,
             $session_id
         ), ARRAY_A);
@@ -748,11 +775,16 @@ class WpReplai_DB {
         );
     }
 
+    // Built-in skills: the files in skills/ plus any another plugin adds (Pro: WooCommerce).
+    // Their content is always synced and can't be edited. The admin's on/off choice is kept.
+    // A built-in that is no longer provided (say its plugin was switched off) is removed.
     function seed_builtin_skills(): void {
-        $skills_dir = WPREPLAI_DIR_PATH . '/skills/';
-        if (!is_dir($skills_dir)) return;
+        global $wpdb;
 
-        foreach (glob($skills_dir . '*.md') as $file) {
+        $skills     = [];
+        $skills_dir = WPREPLAI_DIR_PATH . '/skills/';
+
+        foreach (is_dir($skills_dir) ? glob($skills_dir . '*.md') : [] as $file) {
             $content = file_get_contents($file);
             if (!$content) continue;
 
@@ -762,33 +794,46 @@ class WpReplai_DB {
             preg_match('/name:\s*(.+)/', $frontmatter, $nm);
             preg_match('/description:\s*(.+)/', $frontmatter, $dm);
 
-            $name        = trim($nm[1] ?? '');
-            $description = trim($dm[1] ?? '');
-            $body        = trim(preg_replace('/---.*?---/s', '', $content));
+            $skills[] = [
+                'name'        => trim($nm[1] ?? ''),
+                'description' => trim($dm[1] ?? ''),
+                'body'        => trim(preg_replace('/---.*?---/s', '', $content)),
+            ];
+        }
 
+        // Each one: ['name' => slug, 'description' => ..., 'body' => ...]
+        $skills = array_merge($skills, (array) apply_filters('wpreplai_builtin_skills', []));
+        $names  = [];
+
+        foreach ($skills as $skill) {
+            $name = sanitize_title($skill['name'] ?? '');
             if (!$name) continue;
+            $names[] = $name;
 
-            $existing = $this->get_skill($name);
-            if (!$existing) {
+            if (!$this->get_skill($name)) {
                 $this->save_skill([
                     'name'        => $name,
-                    'description' => $description,
-                    'body'        => $body,
+                    'description' => $skill['description'],
+                    'body'        => $skill['body'],
                     'is_builtin'  => 1,
                     'is_enabled'  => 1,
                 ]);
             } else {
-                // Always sync content for built-ins, but preserve the admin's enabled toggle
-                global $wpdb;
                 $wpdb->update(
                     $wpdb->prefix . self::SKILLS_TABLE,
                     [
-                        'description' => $description,
-                        'body'        => $body,
+                        'description' => $skill['description'],
+                        'body'        => $skill['body'],
                         'is_builtin'  => 1,
                     ],
                     ['name' => $name]
                 );
+            }
+        }
+
+        foreach ($this->get_skills() as $row) {
+            if ($row['is_builtin'] && !in_array($row['name'], $names, true)) {
+                $this->delete_skill($row['name']);
             }
         }
     }

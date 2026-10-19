@@ -106,7 +106,10 @@ class wpReplai_Agent
                 return ['success' => false, 'message' => 'Page had no readable content.'];
             }
 
-            return ['success' => true, 'content' => $md];
+            // The page's title, for the "Read N pages" list under the reply
+            $title = preg_match('~<title[^>]*>(.*?)</title>~is', $body, $m) ? trim(html_entity_decode(wp_strip_all_tags($m[1]), ENT_QUOTES, 'UTF-8')) : '';
+
+            return ['success' => true, 'title' => mb_substr($title, 0, 120), 'content' => $md];
         });
 
         $openrouter->register_callable('read_pdf', function ($url, $question) {
@@ -168,7 +171,8 @@ class wpReplai_Agent
     private function read_pdf(string $url, string $question = ''): array {
         $reader = new wpReplai_OpenRouter([
             'api_key' => get_option('wpreplai_api_key', ''),
-            'model'   => 'google/gemini-2.5-flash',
+            // A model that reads PDFs itself. Another plugin can change it (Pro: one available in the EU).
+            'model'   => apply_filters('wpreplai_pdf_model', 'google/gemini-2.5-flash'),
             'timeout' => 60,
         ]);
 
@@ -357,6 +361,8 @@ TEXT;
 {$role}
 
 Keep responses concise and helpful. Never use unnecessary filler phrases like "Great question!" or "Certainly!". Get straight to the answer. You can respond in any language, use the visitor's language for better understanding.
+
+Never use em dashes (—) in your replies. Use commas, periods or separate sentences instead.
 
 This chat only supports text. You cannot receive file uploads, images, or screenshots. If a visitor offers to send one or asks how to attach a file, tell them this chat is text-only and ask them to describe the issue or paste any relevant text/error message instead.
 
