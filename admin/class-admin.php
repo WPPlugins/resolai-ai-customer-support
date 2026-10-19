@@ -168,12 +168,12 @@ class WpReplai_Admin
 
         $base = WPREPLAI_DIR_URL . 'admin/';
 
-        wp_enqueue_style('wpreplai-admin', $base . 'css/admin.css', [], WPREPLAI_VERSION);
-        wp_enqueue_script('wpreplai-busy', $base . 'js/busy.js', [], WPREPLAI_VERSION, true);
+        wp_enqueue_style('wpreplai-admin', $base . 'css/admin.css?v=' . WPREPLAI_VERSION, [], null);
+        wp_enqueue_script('wpreplai-busy', $base . 'js/busy.js?v=' . WPREPLAI_VERSION, [], null, true);
 
         // Test chat: Go live screen and the header drawer on redesigned screens
         if (in_array($page, $pages, true)) {
-            wp_enqueue_script('wpreplai-test-chat', $base . 'js/test-chat.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-test-chat', $base . 'js/test-chat.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-test-chat', 'wpreplaiTestChat', [
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'nonce'    => wp_create_nonce('wpreplai_admin'),
@@ -181,7 +181,7 @@ class WpReplai_Admin
         }
 
         if ($page === 'wpreplai-onboarding') {
-            wp_enqueue_script('wpreplai-onboarding', $base . 'js/onboarding.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-onboarding', $base . 'js/onboarding.js?v=' . WPREPLAI_VERSION, [], null, true);
 
             // Hide WP admin chrome for a full-screen onboarding experience
             wp_add_inline_style('wpreplai-admin', '
@@ -193,7 +193,7 @@ class WpReplai_Admin
         }
 
         if ($page === 'wpreplai') {
-            wp_enqueue_script('wpreplai-dashboard', $base . 'js/dashboard.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-dashboard', $base . 'js/dashboard.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-dashboard', 'wpreplaiAdmin', [
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'nonce'    => wp_create_nonce('wpreplai_admin'),
@@ -202,13 +202,13 @@ class WpReplai_Admin
 
         // Avatar, color and API key fields: Agent onboarding screen and Settings
         if (in_array($page, ['wpreplai-onboarding', 'wpreplai-settings'], true)) {
-            wp_enqueue_script('wpreplai-model-picker', $base . 'js/model-picker.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-model-picker', $base . 'js/model-picker.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-model-picker', 'wpreplaiModels', [
                 'chat' => wpreplai_model_catalog('chat'),
                 'stt'  => $page === 'wpreplai-settings' ? wpreplai_model_catalog('stt') : [],
             ]);
             wp_enqueue_media();
-            wp_enqueue_script('wpreplai-agent-fields', $base . 'js/agent-fields.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-agent-fields', $base . 'js/agent-fields.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-agent-fields', 'wpreplaiAgentFields', [
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'nonce'    => wp_create_nonce('wpreplai_admin'),
@@ -216,7 +216,7 @@ class WpReplai_Admin
         }
 
         if ($page === 'wpreplai-settings') {
-            wp_enqueue_script('wpreplai-settings', $base . 'js/settings.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-settings', $base . 'js/settings.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-settings', 'wpreplaiAdmin', [
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'nonce'    => wp_create_nonce('wpreplai_admin'),
@@ -224,7 +224,7 @@ class WpReplai_Admin
         }
 
         if (in_array($page, ['wpreplai-skills', 'wpreplai-skill-edit'], true)) {
-            wp_enqueue_script('wpreplai-skills', $base . 'js/skills.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-skills', $base . 'js/skills.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-skills', 'wpreplaiAdmin', [
                 'ajax_url'  => admin_url('admin-ajax.php'),
                 'nonce'     => wp_create_nonce('wpreplai_admin'),
@@ -232,7 +232,7 @@ class WpReplai_Admin
         }
 
         if (in_array($page, ['wpreplai-conversations', 'wpreplai-conversation'], true)) {
-            wp_enqueue_script('wpreplai-conversations', $base . 'js/conversations.js', [], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-conversations', $base . 'js/conversations.js?v=' . WPREPLAI_VERSION, [], null, true);
             wp_localize_script('wpreplai-conversations', 'wpreplaiAdmin', [
                 'ajax_url' => admin_url('admin-ajax.php'),
                 'nonce'    => wp_create_nonce('wpreplai_admin'),

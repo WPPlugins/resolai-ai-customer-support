@@ -39,9 +39,9 @@ class WpReplai_Widget
 
         $base = WPREPLAI_DIR_URL . 'public/';
 
-        wp_enqueue_style('wpreplai-chat', $base . 'css/chat.css', [], WPREPLAI_VERSION);
+        wp_enqueue_style('wpreplai-chat', $base . 'css/chat.css?v=' . WPREPLAI_VERSION, [], null);
 
-        wp_enqueue_script('wpreplai-chat', $base . 'js/chat.js', [], WPREPLAI_VERSION, true);
+        wp_enqueue_script('wpreplai-chat', $base . 'js/chat.js?v=' . WPREPLAI_VERSION, [], null, true);
 
         wp_localize_script('wpreplai-chat', 'wpreplaiChat', [
             'ajax_url'   => admin_url('admin-ajax.php'),
@@ -51,7 +51,7 @@ class WpReplai_Widget
         ]);
 
         if (get_option('wpreplai_dictation_enabled', '0') === '1') {
-            wp_enqueue_script('wpreplai-dictation', $base . 'js/dictation.js', ['wpreplai-chat'], WPREPLAI_VERSION, true);
+            wp_enqueue_script('wpreplai-dictation', $base . 'js/dictation.js?v=' . WPREPLAI_VERSION, ['wpreplai-chat'], null, true);
             wp_localize_script('wpreplai-dictation', 'wpreplaiDictation', [
                 'limit' => (int) get_option('wpreplai_dictation_limit', 120),
             ]);

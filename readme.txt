@@ -4,7 +4,7 @@ Tags: ai chatbot, chatbot, customer support, support chat, helpdesk
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.11
+Stable tag: 1.3.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,6 +166,9 @@ Proactive nudges that start the conversation, a WooCommerce skill with product, 
 7. Pick any OpenRouter model, with prices and recommended picks.
 
 == Changelog ==
+
+= 1.3.12 =
+* Plugin files always load fresh after an update, so the chat widget and admin screens never show an older version
 
 = 1.3.11 =
 * Dictation: visitors can speak instead of typing. Text appears while they talk and lands in the message box, so they can check it before sending. Off by default, with a recording limit you choose
