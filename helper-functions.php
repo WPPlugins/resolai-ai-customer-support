@@ -219,11 +219,13 @@ function wpreplai_widget_text_groups() {
             'message'=> ['Message box (screen readers)', __('Message', 'resolai-ai-customer-support')],
             'send'   => ['Send button (screen readers)', __('Send message', 'resolai-ai-customer-support')],
             'placeholder' => ['Placeholder when none is set in Chat widget', __('Ask {agent} anything...', 'resolai-ai-customer-support')],
+            /* translators: %s is the plugin name */
             'powered'     => ['Credit under the chat (%s is the plugin name)', __('Powered by %s', 'resolai-ai-customer-support')],
         ],
         'Pages read' => [
             'reading'    => ['While a reply takes a moment', __('Looking into it', 'resolai-ai-customer-support')],
             'read_page'  => ['Button under a reply, one page', __('Read 1 page', 'resolai-ai-customer-support')],
+            /* translators: %d is the number */
             'read_pages' => ['Button under a reply, several pages (%d is the number)', __('Read %d pages', 'resolai-ai-customer-support')],
         ],
         'Dictation' => [
@@ -233,6 +235,7 @@ function wpreplai_widget_text_groups() {
             'dictate_cancel'  => ['Cancel button (screen readers)', __('Cancel dictation', 'resolai-ai-customer-support')],
             'dictate_done'    => ['Done button (screen readers)', __('Done dictating', 'resolai-ai-customer-support')],
             'transcribing'    => ['After the visitor is done', __('Turning the last part into text...', 'resolai-ai-customer-support')],
+            /* translators: %1$d is the seconds left, %2$s the limit */
             'dictate_ending'  => ['Near the limit (%1$d is the seconds left, %2$s the limit)', __('%1$d seconds left. Recording stops at %2$s.', 'resolai-ai-customer-support')],
             'mic_blocked'     => ['Microphone blocked', __("Microphone access is blocked. Allow it in your browser's site settings to dictate.", 'resolai-ai-customer-support')],
             'dictate_failed'  => ['Speech could not be turned into text', __("Sorry, that didn't come through. Please try again or type your message.", 'resolai-ai-customer-support')],
@@ -250,6 +253,7 @@ function wpreplai_widget_text_groups() {
             'rate_thanks'=> ['Thank you text', __('Thanks! Your feedback helps us improve.', 'resolai-ai-customer-support')],
             'rate_group' => ['Stars (screen readers)', __('Rate this chat', 'resolai-ai-customer-support')],
             'rate_star'  => ['One star (screen readers)', __('1 star', 'resolai-ai-customer-support')],
+            /* translators: screen readers, %d is the number */
             'rate_stars' => ['Several stars (screen readers, %d is the number)', __('%d stars', 'resolai-ai-customer-support')],
             'start'      => ['Start new chat button', __('Start a new chat', 'resolai-ai-customer-support')],
         ],
@@ -275,6 +279,7 @@ function wpreplai_widget_text_groups() {
         'Errors' => [
             'error'   => ['Something failed', __('Something went wrong. Please try again.', 'resolai-ai-customer-support')],
             'offline' => ['Server not reachable', __("Couldn't reach the server. Please try again.", 'resolai-ai-customer-support')],
+            'busy'    => ['Too many messages in an hour', __("You've sent a lot of messages. Please try again in a little while.", 'resolai-ai-customer-support')],
         ],
     ]);
 }

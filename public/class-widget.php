@@ -85,6 +85,17 @@ class WpReplai_Widget
             wp_send_json_error(['message' => wpreplai_text('error')]);
         }
 
+        $user_text = mb_substr($user_text, 0, 4000);
+
+        // Every reply costs credits, so each visitor address gets a limited number per hour
+        $ip    = sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'] ?? ''));
+        $key   = 'wpreplai_chat_' . md5($ip);
+        $count = (int) get_transient($key);
+        if ($count >= 60) {
+            wp_send_json_error(['message' => wpreplai_text('busy')]);
+        }
+        set_transient($key, $count + 1, HOUR_IN_SECONDS);
+
         $page_url = sanitize_text_field(wp_unslash($_POST['page'] ?? ''));
 
         $db = WpReplai_DB::getInstance();

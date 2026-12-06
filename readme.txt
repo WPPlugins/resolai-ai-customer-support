@@ -1,10 +1,10 @@
-=== Resolai - AI Chatbot for Customer Support ===
+=== Resolai - AI Chatbot for Customer Support by wpreplai.com ===
 Contributors: wpreplai, thevisionofhamza
 Tags: ai chatbot, chatbot, customer support, support chat, helpdesk
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.12
+Stable tag: 1.3.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ AI chatbot that answers visitors instantly from your own content, in any languag
 
 == Description ==
 
-Resolai is an AI chatbot for customer support on your WordPress site. It adds a chat widget with an AI agent that answers your visitors for you. Tell it about your business, give it a name and a few instructions, and it starts helping visitors in about two minutes.
+Resolai by [wpreplai.com](https://wpreplai.com/) is an AI chatbot for customer support on your WordPress site. It adds a chat widget with an AI agent that answers your visitors for you. Tell it about your business, give it a name and a few instructions, and it starts helping visitors in about two minutes.
 
 When a question is too much for the agent, it collects the visitor's details and emails your team with a summary of the chat. Your visitors always get an answer, and your team only sees the conversations that need a person.
 
@@ -166,6 +166,10 @@ Proactive nudges that start the conversation, a WooCommerce skill with product, 
 7. Pick any OpenRouter model, with prices and recommended picks.
 
 == Changelog ==
+
+= 1.3.13 =
+* Each visitor can send up to 60 chat messages an hour, so bots and scripts can't run up your AI costs. Visitors who reach the limit see a friendly message you can translate
+* Chat messages are limited to 4,000 characters
 
 = 1.3.12 =
 * Plugin files always load fresh after an update, so the chat widget and admin screens never show an older version

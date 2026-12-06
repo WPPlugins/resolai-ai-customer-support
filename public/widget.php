@@ -99,7 +99,7 @@ $icon = [
                 <?php endif; ?>
                 <div class="wr-composer">
                     <label for="wpreplai-input" class="wr-sr"><?php echo esc_html(wpreplai_text('message')); ?></label>
-                    <textarea id="wpreplai-input" rows="1" placeholder="<?php echo esc_attr($placeholder); ?>"></textarea>
+                    <textarea id="wpreplai-input" rows="1" maxlength="4000" placeholder="<?php echo esc_attr($placeholder); ?>"></textarea>
                     <?php if ($dictation) : ?>
                         <button type="button" class="wr-mic" id="wpreplai-mic" aria-label="<?php echo esc_attr(wpreplai_text('dictate')); ?>" hidden><?php echo wp_kses($icon['mic'], wpreplai_allowed_icon_html()); ?></button>
                     <?php endif; ?>
