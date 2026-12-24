@@ -16,6 +16,7 @@ class WpReplai_Onboarding {
     function __construct() {
         add_action('admin_post_wpreplai_save_business',     [$this, 'handle_save_business']);
         add_action('admin_post_wpreplai_save_agent',        [$this, 'handle_save_agent']);
+        add_action('admin_post_wpreplai_activate_pro',      [$this, 'handle_activate_pro']);
         add_action('wp_ajax_wpreplai_verify_key',           [$this, 'handle_verify_key']);
         add_action('wp_ajax_wpreplai_test_chat',            [$this, 'handle_test_chat']);
     }
@@ -72,6 +73,29 @@ class WpReplai_Onboarding {
         <?php
     }
 
+    // "Activate Pro" in step 1: switches on the installed Pro plugin and comes back to setup
+    function handle_activate_pro() {
+        check_admin_referer('wpreplai_activate_pro');
+
+        $file = wpreplai_inactive_pro_file();
+        if ($file) {
+            if (!current_user_can('activate_plugin', $file)) {
+                wp_die('Unauthorized');
+            }
+
+            $result = activate_plugin($file);
+            if (is_wp_error($result)) {
+                wp_die(esc_html($result->get_error_message()), '', ['back_link' => true]);
+            }
+
+            // Pro opens Settings after it is activated. Stay in setup instead.
+            delete_transient('wpreplai_pro_activation_redirect');
+        }
+
+        wp_safe_redirect($this->screen_url('connect'));
+        exit;
+    }
+
     function handle_save_business() {
         check_admin_referer('wpreplai_save_business');
 
@@ -106,9 +130,12 @@ class WpReplai_Onboarding {
         update_option('wpreplai_support_email', sanitize_email(wp_unslash($_POST['support_email'] ?? '')));
         update_option('wpreplai_agent_role',    sanitize_textarea_field(wp_unslash($_POST['agent_role'] ?? '')));
 
-        // Last setup step: seed built-in skills, switch the widget on and finish onboarding
+        // Last setup step: seed built-in skills, switch the widget on and finish onboarding.
+        // Running setup again leaves the widget on or off, as the admin has it.
         WpReplai_DB::getInstance()->seed_builtin_skills();
-        update_option('wpreplai_widget_enabled', '1');
+        if (!get_option('wpreplai_onboarding_complete')) {
+            update_option('wpreplai_widget_enabled', '1');
+        }
         update_option('wpreplai_onboarding_complete', true);
 
         wp_safe_redirect($this->screen_url('live'));

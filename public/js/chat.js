@@ -19,20 +19,27 @@
     const input     = document.getElementById('wpreplai-input');
     const sendBtn   = document.getElementById('wpreplai-send');
     const consent   = document.getElementById('wpreplai-consent');
+    const withdraw  = document.getElementById('wpreplai-withdraw');
     const listEl    = document.getElementById('wpreplai-list');
     const pastEl    = document.getElementById('wpreplai-past');
     const avatarTpl = document.getElementById('wpreplai-agent-avatar');
     const isTouch   = window.matchMedia('(pointer: coarse)').matches;
     const store     = { get: storeGet, set: storeSet };
 
-    let sessionId     = store.get('wpreplai_session') || newId();
+    let sessionId     = '';
     let historyLoaded = false;
     let waiting       = false;
     let hasMessages   = false;
     let consentGiven  = !consent || store.get('wpreplai_consent_given') === '1';
     let opener        = '';
 
-    store.set('wpreplai_session', sessionId);
+    // With the consent step on, nothing identifies the visitor until they agree
+    if (consentGiven) startSession();
+
+    function startSession() {
+        sessionId = store.get('wpreplai_session') || newId();
+        store.set('wpreplai_session', sessionId);
+    }
 
     // ── Storage (can be blocked in private windows) ──
     function storeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -76,10 +83,7 @@
 
         if (open) {
             hideGreeting();
-            if (!historyLoaded) {
-                historyLoaded = true;
-                loadHistory();
-            }
+            loadHistory();
             showView('chat');
             resizeInput(); // A saved draft can only be measured once the chat shows
         } else {
@@ -121,6 +125,7 @@
             case 'history': showList(); break;
             case 'new':     showWrapUp(); break;
             case 'start':   startNewChat(); break;
+            case 'withdraw': withdrawConsent(); break;
         }
     });
 
@@ -137,13 +142,14 @@
         const past = getSessions().filter(s => s.id !== sessionId).length > 0;
         head.querySelector('[data-action="list"]').hidden = !hasMessages;
         head.querySelector('[data-action="new"]').hidden = !hasMessages;
-        head.querySelector('[data-action="history"]').hidden = hasMessages || !past;
+        head.querySelector('[data-action="history"]').hidden = hasMessages || !past || !consentGiven;
     }
 
     // ── Consent ──
     function setConsent(given) {
         consentGiven = given;
         if (consent) consent.hidden = given;
+        if (withdraw) withdraw.hidden = !given;
         input.disabled = !given;
         updateSend();
     }
@@ -152,9 +158,26 @@
         setConsent(consentGiven);
         document.getElementById('wpreplai-consent-agree').addEventListener('click', () => {
             store.set('wpreplai_consent_given', '1');
+            startSession();
             setConsent(true);
+            updateHeader();
+            loadHistory();
             input.focus();
         });
+    }
+
+    // Back to the consent step. Chats are kept, and show again if the visitor agrees again.
+    function withdrawConsent() {
+        try { localStorage.removeItem('wpreplai_consent_given'); } catch (e) {}
+        setConsent(false);
+        messages.innerHTML = '';
+        messages.appendChild(welcome);
+        hasMessages = false;
+        historyLoaded = false;
+        opener = '';
+        updateHeader();
+        root.dispatchEvent(new CustomEvent('wpreplai:withdraw'));
+        document.getElementById('wpreplai-consent-agree').focus();
     }
 
     // ── Messages ──
@@ -308,8 +331,11 @@
     }
 
     function loadHistory() {
+        if (historyLoaded || !consentGiven) return;
+        historyLoaded = true;
+
         post('wpreplai_get_history', { session_id: sessionId }).then(data => {
-            if (!data.success || !data.data.history.length) return;
+            if (!consentGiven || !data.success || !data.data.history.length) return;
             markHasMessages();
             data.data.history.forEach(msg => {
                 if (msg.role === 'assistant') addAgent(messages, msg.content);
@@ -392,6 +418,7 @@
         post('wpreplai_chat', data)
             .then(data => {
                 typing.remove();
+                if (!consentGiven) return; // withdrawn while waiting
                 if (data.success && data.data.message) {
                     const reply = addAgent(messages, data.data.message);
                     addCards(messages, data.data.cards, true);
@@ -408,6 +435,7 @@
             })
             .catch(() => {
                 typing.remove();
+                if (!consentGiven) return;
                 addAgent(messages, t.offline, { text: true, className: 'is-error' });
             })
             .finally(() => {

@@ -35,7 +35,7 @@ $range_label = 'Last ' . $range . ' days';
 $kpis = [
     ['Conversations', number_format_i18n($total), $range_label],
     ['Resolved by AI', $total ? round(($total - $handed) / $total * 100) . '%' : '—', 'No human needed'],
-    ['Handed off', number_format_i18n($handed), 'Sent to ' . $email],
+    ['Handed off', number_format_i18n($handed), 'Sent to ' . apply_filters('wpreplai_handoff_target', $email)],
     ['Avg. rating', $stats['avg_rating'] ? round($stats['avg_rating'], 1) . ' / 5' : '—', $stats['avg_rating'] ? 'From rated chats' : 'No ratings yet'],
 ];
 
@@ -61,6 +61,17 @@ $ext_icon     = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" str
     <?php WpReplai_Admin::getInstance()->render_header(); ?>
 
     <main class="wpreplai-app-main">
+        <?php if (!get_option('wpreplai_onboarding_complete') && !get_option('wpreplai_api_key')) : // left setup before the end ?>
+            <section class="wpreplai-review" aria-label="Finish setup">
+                <div class="wpreplai-review-text">
+                    <strong>Your agent isn't set up yet</strong>
+                    <span>Finish setup so it can start answering visitors. It takes about 2 minutes.</span>
+                </div>
+                <div class="wpreplai-review-actions">
+                    <a href="<?php echo esc_url(WpReplai_Onboarding::getInstance()->screen_url('connect')); ?>" class="wpreplai-app-btn wpreplai-app-btn-primary">Finish setup</a>
+                </div>
+            </section>
+        <?php endif; ?>
         <?php if ($review) : ?>
             <section class="wpreplai-review" id="wpreplai-review" aria-label="Review request">
                 <span class="wpreplai-review-stars" aria-hidden="true"><?php echo wp_kses(str_repeat('<svg width="15" height="15" viewBox="0 0 24 24" fill="#FF7304" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>', 5), wpreplai_allowed_icon_html()); ?></span>

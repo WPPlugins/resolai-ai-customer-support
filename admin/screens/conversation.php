@@ -72,6 +72,7 @@ $details = [
     'Cost'       => WpReplai_Dashboard::format_cost((float) $session['cost']),
     'Started on' => $session['page_url'] ?: '—',
 ];
+$details = apply_filters('wpreplai_conversation_details', $details, $session_id);
 
 $transcript_url = wp_nonce_url(admin_url('admin-post.php?action=wpreplai_export_transcript&session=' . $session_id), 'wpreplai_export_transcript');
 $detail_url     = admin_url('admin.php?page=wpreplai-conversation&session=');

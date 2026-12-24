@@ -109,6 +109,10 @@ $icon = [
                     <a class="wr-powered" href="https://wpreplai.com" target="_blank" rel="noopener noreferrer"><?php echo esc_html(sprintf(wpreplai_text('powered'), wpreplai_brand()['name'])); ?></a>
                 <?php endif; ?>
             </form>
+
+            <?php if ($consent) : ?>
+                <button type="button" class="wr-withdraw" id="wpreplai-withdraw" data-action="withdraw" hidden><?php echo esc_html(wpreplai_text('withdraw')); ?></button>
+            <?php endif; ?>
         </div>
 
         <!-- Your conversations -->

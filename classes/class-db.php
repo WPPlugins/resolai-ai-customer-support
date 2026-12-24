@@ -245,6 +245,11 @@ class WpReplai_DB {
         ));
     }
 
+    function mark_handed_off(string $session_id): void {
+        global $wpdb;
+        $wpdb->update($wpdb->prefix . self::SESSION_TABLE, ['handed_off' => 1], ['session_id' => $session_id]);
+    }
+
     // One-time upgrade step: pick up visitor emails from earlier handoff tool calls.
     function backfill_visitor_emails(): void {
         global $wpdb;

@@ -9,6 +9,17 @@ $site       = wp_parse_url(home_url(), PHP_URL_HOST);
 $next_url   = $this->screen_url('business');
 $pro_active = wpreplai_is_premium();
 
+// Pro is installed but not switched on yet: the next thing to do, as [text, button, link]
+$pro_step = null;
+if (!$pro_active) {
+    $pro_file = wpreplai_inactive_pro_file();
+    if ($pro_file && current_user_can('activate_plugin', $pro_file)) {
+        $pro_step = ['WP Replai Pro is installed. Activate it to use Premium on', 'Activate Pro', wp_nonce_url(admin_url('admin-post.php?action=wpreplai_activate_pro'), 'wpreplai_activate_pro')];
+    } elseif (function_exists('wpreplai_pro_connect_url')) {
+        $pro_step = ['WP Replai Pro is active. Connect your account to switch on Premium on', 'Connect your account', wpreplai_pro_connect_url($this->screen_url('connect'))];
+    }
+}
+
 $arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 $check = function ($color) {
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' . $color . '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -48,6 +59,8 @@ $premium_points = ['Everything in Free', 'Proactive nudges that start the conver
                         <h2>Premium <span class="wpreplai-ob-plan-tag">Lifetime</span></h2>
                         <?php if ($pro_active) : ?>
                             <p>Premium is installed and active on <strong><?php echo esc_html($site); ?></strong>.</p>
+                        <?php elseif ($pro_step) : ?>
+                            <p><?php echo esc_html($pro_step[0]); ?> <strong><?php echo esc_html($site); ?></strong>.</p>
                         <?php else : ?>
                             <p>Get a license on wpreplai.com, then download WP Replai Pro and upload it under Plugins on <strong><?php echo esc_html($site); ?></strong>.</p>
                         <?php endif; ?>
@@ -60,6 +73,8 @@ $premium_points = ['Everything in Free', 'Proactive nudges that start the conver
                     <div class="wpreplai-ob-plan-actions">
                         <?php if ($pro_active) : ?>
                             <a href="<?php echo esc_url($next_url); ?>" class="wpreplai-ob-plan-btn is-dark">Continue with Premium <?php echo wp_kses($arrow, wpreplai_allowed_icon_html()); ?></a>
+                        <?php elseif ($pro_step) : ?>
+                            <a href="<?php echo esc_url($pro_step[2]); ?>" class="wpreplai-ob-plan-btn is-dark" data-wpreplai-busy><?php echo esc_html($pro_step[1]); ?> <?php echo wp_kses($arrow, wpreplai_allowed_icon_html()); ?></a>
                         <?php else : ?>
                             <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-ob-plan-btn is-dark">Get Premium <?php echo wp_kses($arrow, wpreplai_allowed_icon_html()); ?></a>
                             <div class="wpreplai-ob-plan-links">

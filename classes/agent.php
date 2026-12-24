@@ -4,7 +4,11 @@ class wpReplai_Agent
 {
     static $instance = null;
 
+    private $messages = []; // the conversation being answered
+
     const PDF_SIZE_LIMIT = 5242880; // 5 MB — large image-heavy PDFs reliably fail/time out beyond this.
+
+    const NOT_ALLOWED = "The site owner doesn't allow opening this link. Don't guess what it says. Tell the visitor you can't open it and help another way.";
 
     function __construct() {
         add_filter('wpreplai_before_chat_call', [$this, 'register_tool_call']);
@@ -18,13 +22,19 @@ class wpReplai_Agent
         });
     
         $openrouter->register_callable('send_support_email', function ($visitor_name, $visitor_email, $issue_summary, $conversation_summary, $priority) {
+            // These go into the email headers, so no line breaks
+            $visitor_name  = sanitize_text_field($visitor_name);
+            $visitor_email = sanitize_email($visitor_email);
+            $priority      = sanitize_text_field($priority);
+
             $admin_email = get_option('wpreplai_support_email') ?: get_option('admin_email');
             $subject     = "[WPReplAI][{$priority}] Support request from {$visitor_name}";
             $body        = "Name: {$visitor_name}\n";
             $body       .= "Email: {$visitor_email}\n";
             $body       .= "Priority: {$priority}\n\n";
             $body       .= "Issue:\n{$issue_summary}\n\n";
-            $body       .= "Conversation summary:\n{$conversation_summary}";
+            $body       .= "Summary:\n{$conversation_summary}\n\n";
+            $body       .= "Full conversation:\n\n" . $this->conversation_text();
             $headers     = "Reply-To: {$visitor_name} <{$visitor_email}>\r\n";
     
             $sent = wp_mail($admin_email, $subject, $body, $headers);
@@ -77,6 +87,10 @@ class wpReplai_Agent
                 return ['success' => false, 'message' => 'Invalid URL.'];
             }
 
+            if (!$this->can_read($url)) {
+                return ['success' => false, 'message' => self::NOT_ALLOWED];
+            }
+
             // This is a PDF — guide the LLM to the dedicated read_pdf tool instead of fetching it here.
             if ($this->is_pdf_url($url)) {
                 return ['success' => false, 'message' => 'This URL is a PDF file. Use the read_pdf tool with this same URL instead of fetch_web_page.'];
@@ -86,6 +100,12 @@ class wpReplai_Agent
 
             if (is_wp_error($response)) {
                 return ['success' => false, 'message' => 'Failed to fetch page: ' . $response->get_error_message()];
+            }
+
+            // The page may have redirected to an address the agent can't read
+            $final = isset($response['http_response']) ? (string) $response['http_response']->get_response_object()->url : '';
+            if ($final && !$this->can_read($final)) {
+                return ['success' => false, 'message' => self::NOT_ALLOWED];
             }
 
             $status = wp_remote_retrieve_response_code($response);
@@ -119,6 +139,10 @@ class wpReplai_Agent
                 return ['success' => false, 'message' => 'Invalid URL.'];
             }
 
+            if (!$this->can_read($url)) {
+                return ['success' => false, 'message' => self::NOT_ALLOWED];
+            }
+
             $size = $this->get_remote_file_size($url);
             if ($size !== null && $size > self::PDF_SIZE_LIMIT) {
                 $mb = round($size / 1048576, 1);
@@ -128,6 +152,16 @@ class wpReplai_Agent
             return $this->read_pdf($url, $question);
         });
 
+    }
+
+    // The conversation being answered, as plain text for emails
+    function conversation_text(): string {
+        return implode("\n\n", array_map(fn($line) => $line['who'] . ': ' . $line['text'], wpreplai_transcript($this->messages)));
+    }
+
+    // Another plugin can stop the agent from reading some addresses (Pro: other websites)
+    private function can_read(string $url): bool {
+        return (bool) apply_filters('wpreplai_can_read_url', true, $url);
     }
 
     /**
@@ -216,6 +250,7 @@ class wpReplai_Agent
     }
 
     function call($chat) {
+        $this->messages = $chat;
         $system_prompt = $this->build_prompt();
         $tools = [
             [

@@ -69,6 +69,7 @@ $biz_types  = ['Software', 'Online store', 'Services', 'Agency', 'Education', 'O
 $retention  = [30 => '30 days', 60 => '60 days', 90 => '90 days', 180 => '6 months', 365 => '1 year'];
 $tabs       = [
     'agent'    => 'Agent',
+    'team'     => 'Team',
     'ai'       => 'AI model & search',
     'business' => 'Business',
     'widget'   => 'Chat widget',
@@ -77,6 +78,11 @@ $tabs       = [
     'privacy'  => 'Privacy & data',
     'account'  => $premium ? 'Account & license' : 'Premium',
 ];
+
+// Premium with a Pro version from before the Team tab
+if ($premium && !has_action('wpreplai_settings_panel_team')) {
+    unset($tabs['team']);
+}
 
 // A switch is a checkbox styled as a toggle, so the form posts it like any other field
 $switch = function ($name, $checked, $label, $id = '') {
@@ -90,7 +96,7 @@ $switch = function ($name, $checked, $label, $id = '') {
         <div class="wpreplai-app-title-row">
             <div class="wpreplai-app-title">
                 <h1>Settings</h1>
-                <p>Configure your agent, the chat widget and your account.</p>
+                <p>Configure your agent, the chat widget and your account. <a href="<?php echo esc_url(WpReplai_Onboarding::getInstance()->screen_url('connect')); ?>"><?php echo get_option('wpreplai_onboarding_complete') ? 'Run setup again' : 'Finish setup'; ?></a></p>
             </div>
             <div class="wpreplai-btn-row wpreplai-btn-row-auto">
                 <span class="wpreplai-saved" id="wpreplai-settings-saved" role="status" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Changes saved</span>
@@ -101,7 +107,7 @@ $switch = function ($name, $checked, $label, $id = '') {
         <div class="wpreplai-settings">
             <nav class="wpreplai-settings-nav" aria-label="Settings sections">
                 <?php foreach ($tabs as $key => $label) : ?>
-                    <a href="#<?php echo esc_attr($key); ?>" data-tab="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?><?php if (in_array($key, ['text', 'nudges'], true) && !$premium) : ?><span class="wpreplai-nav-lock"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?></span><?php endif; ?></a>
+                    <a href="#<?php echo esc_attr($key); ?>" data-tab="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?><?php if (in_array($key, ['text', 'nudges', 'team'], true) && !$premium) : ?><span class="wpreplai-nav-lock"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?></span><?php endif; ?></a>
                 <?php endforeach; ?>
             </nav>
 
@@ -124,9 +130,40 @@ $switch = function ($name, $checked, $label, $id = '') {
                     <div class="wpreplai-ob-field">
                         <label for="s-email">Escalation email</label>
                         <input type="email" id="s-email" name="support_email" value="<?php echo esc_attr($o['support_email']); ?>" placeholder="support@yourdomain.com">
-                        <span class="wpreplai-ob-help">Handoffs arrive here with the visitor's details and a summary of the conversation.</span>
+                        <span class="wpreplai-ob-help">Handoffs arrive here with the visitor's details, a summary and the full conversation.</span>
                     </div>
                 </section>
+
+                <!-- Team -->
+                <?php if (has_action('wpreplai_settings_panel_team')) : ?>
+                    <?php do_action('wpreplai_settings_panel_team'); ?>
+                <?php elseif (!$premium) : ?>
+                    <section class="wpreplai-card wpreplai-panel" data-panel="team" hidden>
+                        <div class="wpreplai-panel-head">
+                            <h2 class="wpreplai-h2-tag">Team <span class="wpreplai-premium-tag"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?>Premium</span></h2>
+                            <p>Add teammates so <?php echo esc_html($o['agent_name']); ?> can hand off each chat to the right person.</p>
+                        </div>
+                        <div class="wpreplai-locked">
+                            <div class="wpreplai-locked-preview" aria-hidden="true">
+                                <?php foreach (['Maya Chen · Billing' => 'Refunds, invoices and failed payments.', 'Daniel Ortiz · Technical support' => 'Anything that needs a look at the site.', 'Priya Nair · Sales' => 'Agency plans and bulk licenses.', 'Sam Lee · Partnerships' => 'Press, events and partner requests.'] as $name => $does) : ?>
+                                    <div class="wpreplai-text-item">
+                                        <span class="wpreplai-locked-label"><?php echo esc_html($name); ?></span>
+                                        <div class="wpreplai-locked-input"><?php echo esc_html($does); ?></div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="wpreplai-locked-overlay">
+                                <div class="wpreplai-upsell-box">
+                                    <span class="wpreplai-upsell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                                    <strong>Hand off to the right person</strong>
+                                    <p>Add teammates and what each one handles. <?php echo esc_html($o['agent_name']); ?> picks who fits and sends them the chat. On Free, every handoff goes to your escalation email.</p>
+                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                                    <a href="#account" data-tab="account" class="wpreplai-link-sm">I already have a license</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                <?php endif; ?>
 
                 <!-- AI model & search -->
                 <section class="wpreplai-card wpreplai-panel" data-panel="ai" hidden>
@@ -151,6 +188,20 @@ $switch = function ($name, $checked, $label, $id = '') {
                             </div>
                         </fieldset>
                     </div>
+
+                    <?php if (has_action('wpreplai_settings_external_links')) : ?>
+                        <?php do_action('wpreplai_settings_external_links'); ?>
+                    <?php elseif (!$premium) : ?>
+                        <div class="wpreplai-setting-group">
+                            <div class="wpreplai-setting-row">
+                                <div>
+                                    <label class="wpreplai-label-tag">Only read pages on this site <span class="wpreplai-premium-tag"><?php echo wp_kses($lock, wpreplai_allowed_icon_html()); ?>Premium</span></label>
+                                    <span>Stop <?php echo esc_html($o['agent_name']); ?> from opening links to other websites.</span>
+                                </div>
+                                <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-link-sm">Get Premium</a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
                     <?php if (has_action('wpreplai_settings_data_region')) : ?>
                         <?php do_action('wpreplai_settings_data_region'); ?>
@@ -367,7 +418,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                     <section class="wpreplai-card wpreplai-panel-card">
                         <div class="wpreplai-panel-head"><h2>Privacy &amp; consent</h2><p>Ask visitors to agree before they chat.</p></div>
                         <div class="wpreplai-setting-row">
-                            <div><label for="s-consent">Require consent before chat</label><span>Visitors must agree to your privacy policy first.</span></div>
+                            <div><label for="s-consent">Require consent before chat</label><span>Visitors must agree to your privacy policy first. They can withdraw their consent in the chat at any time.</span></div>
                             <?php $switch('require_consent', $o['consent'], 'Require consent', 's-consent'); ?>
                         </div>
                         <div class="wpreplai-stack" data-show-when="s-consent">
@@ -432,6 +483,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                     // Feature cards: icon, title, text, new
                     $features = [
                         [$icon('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v3M12 13.5h.01"/>'), 'Proactive nudges', $agent . ' notices when a visitor seems stuck and starts the conversation with a short, helpful message.', true],
+                        [$icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.500 6.500-5.500s5.700 1.900 6.500 5.500M16 5a3.500 3.500 0 0 1 0 6.500M18 15c1.800.8 3 2.500 3.500 5"/>'), 'Handoff to teammates', 'Add your team and what each person handles. ' . $agent . ' hands off each chat to the right one.', true],
                         [$icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'), 'Email before chat', 'Ask visitors for their email before the chat starts, so you can always follow up.', true],
                         [$icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'), 'EU data routing', 'Keep AI processing inside the EU through OpenRouter, for GDPR. Needs an OpenRouter Business or Enterprise plan.', true],
                         [$icon('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>'), 'Premium skills', 'Ready-made skills that give ' . $agent . ' extra abilities on your site.', false],
@@ -447,7 +499,9 @@ $switch = function ($name, $checked, $label, $id = '') {
                         ['Change or translate widget text', false],
                         ['Require email before chat', false],
                         ['Proactive nudges', false],
+                        ['Handoff to teammates', false],
                         ['EU data routing (GDPR)', false],
+                        ['Keep the agent from opening links to other websites', false],
                     ];
                     ?>
                     <section class="wpreplai-card wpreplai-panel wpreplai-upgrade" data-panel="account" hidden>

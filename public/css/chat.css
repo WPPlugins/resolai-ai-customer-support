@@ -997,6 +997,19 @@
 
 #wpreplai-root .wr-consent a { color: inherit; text-decoration: underline; }
 
+#wpreplai-root .wr-withdraw {
+    flex: none;
+    align-self: center;
+    margin-top: -6px;
+    padding: 4px 8px 10px;
+    font-size: 11px;
+    color: var(--wr-muted);
+    text-decoration: underline;
+}
+
+#wpreplai-root .wr-withdraw:hover { color: var(--wr-text); }
+#wpreplai-root .wr-foot.is-dictating + .wr-withdraw { display: none; }
+
 /* ── Phones: full screen ── */
 @media (max-width: 480px) {
     #wpreplai-root { right: 16px; bottom: 16px; }

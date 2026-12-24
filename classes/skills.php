@@ -34,6 +34,10 @@ class wpReplai_Skills
 
     function load_skill($skill_name)
     {
+        // Another plugin can answer for a skill (Pro: hand off to a teammate instead of the support email)
+        $replaced = apply_filters('wpreplai_load_skill', null, $skill_name);
+        if ($replaced !== null) return $replaced;
+
         // Try DB first
         if (class_exists('WpReplai_DB')) {
             $skill = WpReplai_DB::getInstance()->get_skill($skill_name);

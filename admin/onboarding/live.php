@@ -8,10 +8,11 @@ if (!defined('ABSPATH')) exit;
 $agent_name = get_option('wpreplai_agent_name', 'Support Agent');
 $color      = sanitize_hex_color(get_option('wpreplai_primary_color', '#ff7304')) ?: '#ff7304';
 $site       = wp_parse_url(home_url(), PHP_URL_HOST);
+$live       = get_option('wpreplai_widget_enabled', '1') === '1';
 $checklist  = [
     'Business profile saved' => (bool) get_option('wpreplai_business_description'),
     'Agent created'          => (bool) get_option('wpreplai_agent_role'),
-    'Chat widget enabled'    => get_option('wpreplai_widget_enabled', '1') === '1',
+    'Chat widget enabled'    => $live,
 ];
 if (wpreplai_is_premium()) {
     $checklist = ['Premium installed' => true] + $checklist;
@@ -27,8 +28,8 @@ $chevron    = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
             <section class="wpreplai-ob-card">
                 <div class="wpreplai-ob-card-head">
                     <span class="wpreplai-ob-done-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A7F37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>
-                    <h1><?php echo esc_html($agent_name); ?> is live on <?php echo esc_html($site); ?></h1>
-                    <p>The chat widget now appears on your site. Try it on the right to see how <?php echo esc_html($agent_name); ?> answers.</p>
+                    <h1><?php echo esc_html($agent_name); ?> is <?php echo $live ? 'live' : 'ready'; ?> on <?php echo esc_html($site); ?></h1>
+                    <p><?php echo $live ? 'The chat widget now appears on your site.' : 'The chat widget is switched off. You can turn it on in Settings.'; ?> Try it on the right to see how <?php echo esc_html($agent_name); ?> answers.</p>
                 </div>
 
                 <ul class="wpreplai-ob-checklist">

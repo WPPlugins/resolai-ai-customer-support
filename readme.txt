@@ -2,9 +2,9 @@
 Contributors: wpreplai, thevisionofhamza
 Tags: ai chatbot, chatbot, customer support, support chat, helpdesk
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.13
+Stable tag: 1.3.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,7 +64,7 @@ Resolai uses [OpenRouter](https://openrouter.ai/) to get its AI replies. You add
 
 = Premium =
 
-Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds proactive nudges that start the conversation, a WooCommerce skill, EU data routing, custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
+Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill, EU data routing, an option to keep the agent from opening links to other websites, custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
 
 Resolai is made by the team at [wpreplai.com](https://wpreplai.com/).
 
@@ -90,6 +90,7 @@ Resolai connects to the services below. No conversation data is sent until you a
 OpenRouter provides the AI models that write the agent's replies.
 
 * When a visitor sends a message, the conversation so far, your agent's instructions, your business details and any skills the agent loads are sent to OpenRouter to get a reply.
+* If you add teammates in Premium, the name, department and what each one handles are sent too, so the agent can pick who fits. Their email is only sent when you share it with visitors.
 * After a conversation starts, it is sent once more to write its title, detect its language and write a summary for your dashboard.
 * When you add your API key, it is checked with OpenRouter.
 * The dashboard asks OpenRouter how much credit is left on your key.
@@ -100,12 +101,12 @@ OpenRouter [terms of service](https://openrouter.ai/terms) and [privacy policy](
 
 = Web pages and PDFs =
 
-When a visitor shares a link, or a skill points to a page, the agent can open that web page or PDF to answer. The request goes straight to that address. Only the address is requested, no visitor data is sent with it.
+When a visitor shares a link, or a skill points to a page, the agent can open that web page or PDF to answer. The request goes straight to that address. Only the address is requested, no visitor data is sent with it. Premium has an option to only open pages on your own site.
 
 == Installation ==
 
 1. Go to Plugins, Add New Plugin and search for Resolai.
-2. Install and activate it. The setup opens automatically.
+2. Install and activate it. The setup opens automatically. If you leave it early, click Finish setup on the Dashboard to continue.
 3. Add your OpenRouter API key, tell the agent about your business and choose its name and look.
 4. Try the test chat, then switch the widget on. It appears on every page of your site.
 
@@ -137,7 +138,7 @@ In your own WordPress database. They never leave your site except when they are 
 
 = Can I ask visitors for consent first? =
 
-Yes. Turn on Require consent in Settings, Privacy and data. Visitors then agree to your privacy policy before they can chat.
+Yes. Turn on Require consent in Settings, Privacy and data. Visitors then agree to your privacy policy before they can chat. No chat ID is created and no chat history is loaded until they agree. They can withdraw their consent in the chat at any time. Withdrawing does not delete past conversations.
 
 = Does the agent speak other languages? =
 
@@ -153,7 +154,7 @@ The widget loads a small script and stylesheet at the bottom of the page, withou
 
 = What does Premium add? =
 
-Proactive nudges that start the conversation, a WooCommerce skill with product, cart and order cards, EU data routing, custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
+Proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill with product, cart and order cards, EU data routing, an option to keep the agent from opening links to other websites, custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
 
 == Screenshots ==
 
@@ -166,6 +167,14 @@ Proactive nudges that start the conversation, a WooCommerce skill with product, 
 7. Pick any OpenRouter model, with prices and recommended picks.
 
 == Changelog ==
+
+= 1.3.14 =
+* Setup notices when WP Replai Pro is already installed. Activate it or connect your account right in step 1, then carry on with setup
+* Leave setup early and the Dashboard shows a Finish setup button. You can also run setup again from Settings
+* Visitors can withdraw their consent in the chat when you require consent. Past conversations are kept
+* When you require consent, no chat ID is created and no chat history is loaded until the visitor agrees
+* Handoff emails now include the full conversation, not only a summary
+* A visitor's name can no longer change who a handoff email is sent to
 
 = 1.3.13 =
 * Each visitor can send up to 60 chat messages an hour, so bots and scripts can't run up your AI costs. Visitors who reach the limit see a friendly message you can translate

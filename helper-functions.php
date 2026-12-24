@@ -7,6 +7,18 @@ function wpreplai_is_premium() {
     return (bool) apply_filters('wpreplai_is_premium', false);
 }
 
+// Plugin file of WP Replai Pro when it is installed but not activated, or '' otherwise.
+function wpreplai_inactive_pro_file() {
+    if (defined('WPREPLAI_PRO_VERSION')) return '';
+
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    foreach (array_keys(get_plugins()) as $file) {
+        if (basename($file) === 'wpreplai-pro.php') return $file;
+    }
+
+    return '';
+}
+
 // True when visitors are asked for their email before chatting (a Pro feature)
 function wpreplai_visitor_email_enabled() {
     return (bool) apply_filters('wpreplai_visitor_email_enabled', false);
@@ -274,6 +286,7 @@ function wpreplai_widget_text_groups() {
         ],
         'Consent' => [
             'agree'   => ['Agree button', __('I agree', 'resolai-ai-customer-support')],
+            'withdraw' => ['Withdraw consent button', __('Withdraw consent', 'resolai-ai-customer-support')],
             'privacy' => ['Privacy policy link', __('Privacy policy', 'resolai-ai-customer-support')],
         ],
         'Errors' => [
@@ -300,6 +313,21 @@ function wpreplai_text($key) {
     $text = apply_filters('wpreplai_widget_text', $text, $key);
 
     return str_replace('{agent}', get_option('wpreplai_agent_name', 'Support Agent'), $text);
+}
+
+// What the visitor and the agent said, oldest first, without tool calls: [['who' => name, 'text' => ...], ...]
+function wpreplai_transcript(array $messages): array {
+    $names = ['user' => 'Visitor', 'assistant' => get_option('wpreplai_agent_name', 'Support Agent')];
+    $lines = [];
+
+    foreach ($messages as $msg) {
+        $text = is_string($msg['content'] ?? null) ? trim($msg['content']) : '';
+        if ($text !== '' && isset($names[$msg['role'] ?? ''])) {
+            $lines[] = ['who' => $names[$msg['role']], 'text' => $text];
+        }
+    }
+
+    return $lines;
 }
 
 // All widget strings, resolved, for the widget script.
