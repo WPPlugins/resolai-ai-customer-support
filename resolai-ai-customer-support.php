@@ -3,7 +3,7 @@
  * Plugin Name:       Resolai - AI Chatbot for Customer Support
  * Plugin URI:        https://wpreplai.com/
  * Description:       AI chatbot that answers visitors instantly from your own content, in any language, and hands off to your team when it can't help.
- * Version:           1.3.14
+ * Version:           1.3.15
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            WP Replai
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 
 define('WPREPLAI_DIR_PATH', plugin_dir_path(__FILE__));
 define('WPREPLAI_DIR_URL', plugin_dir_url(__FILE__));
-define('WPREPLAI_VERSION', '1.3.14');
+define('WPREPLAI_VERSION', '1.3.15');
 // Oldest WP Replai Pro this release works with. Raise it only once that Pro version is published,
 // since sites with an older Pro get an update notice (and an email after an automatic update).
 define('WPREPLAI_REQUIRES_PRO', '1.2.11');
@@ -42,6 +42,7 @@ require_once WPREPLAI_DIR_PATH . '/classes/html-md-converter.php';
 require_once WPREPLAI_DIR_PATH . '/classes/class-db.php';
 require_once WPREPLAI_DIR_PATH . '/public/class-widget.php';
 require_once WPREPLAI_DIR_PATH . '/classes/pro-compat.php';
+require_once WPREPLAI_DIR_PATH . '/classes/abilities.php';
 
 if (is_admin()) {
     require_once WPREPLAI_DIR_PATH . '/admin/class-onboarding.php';

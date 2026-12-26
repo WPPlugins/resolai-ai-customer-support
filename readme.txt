@@ -4,7 +4,7 @@ Tags: ai chatbot, chatbot, customer support, support chat, helpdesk
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.14
+Stable tag: 1.3.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,11 @@ Start with the built in skills, pick from ready made templates or write your own
 * Every conversation gets a title, its language and an AI summary
 * Full transcripts that show which skills and tools the agent used
 
+**Manage it with your AI agent**
+
+* Connect Claude or any other AI agent that supports MCP and let it read conversations, write skills, change settings and test the chat
+* Uses the WordPress Abilities API. Needs WordPress 6.9 or newer and the free [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin
+
 **Privacy**
 
 * Conversations are stored in your own WordPress database
@@ -64,7 +69,7 @@ Resolai uses [OpenRouter](https://openrouter.ai/) to get its AI replies. You add
 
 = Premium =
 
-Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill, EU data routing, an option to keep the agent from opening links to other websites, custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
+Premium is a separate, optional plugin sold on [wpreplai.com](https://wpreplai.com/). It adds proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill, EU data routing, an option to keep the agent from opening links to other websites, spending limits, custom and translatable widget text, more skill templates and an email step before the chat starts. Resolai works fully without it.
 
 Resolai is made by the team at [wpreplai.com](https://wpreplai.com/).
 
@@ -134,11 +139,15 @@ Yes. When the agent can't help, it asks for the visitor's email and sends your t
 
 = Where are conversations stored? =
 
-In your own WordPress database. They never leave your site except when they are sent to OpenRouter to write a reply, a title or a summary.
+In your own WordPress database. They never leave your site except when they are sent to OpenRouter to write a reply, a title or a summary, or when you connect an AI agent through MCP and it reads them.
 
 = Can I ask visitors for consent first? =
 
 Yes. Turn on Require consent in Settings, Privacy and data. Visitors then agree to your privacy policy before they can chat. No chat ID is created and no chat history is loaded until they agree. They can withdraw their consent in the chat at any time. Withdrawing does not delete past conversations.
+
+= Can I manage Resolai with an AI agent like Claude? =
+
+Yes. On WordPress 6.9 or newer, install the free [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin and connect your AI agent to your site with an administrator account. It can then read statistics and conversations, manage skills, change settings and test the chat. With Premium it can manage the Premium settings too. It can never see or change your OpenRouter API key. What your AI agent reads, including visitor messages and emails, goes to the AI service you use it with.
 
 = Does the agent speak other languages? =
 
@@ -154,7 +163,7 @@ The widget loads a small script and stylesheet at the bottom of the page, withou
 
 = What does Premium add? =
 
-Proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill with product, cart and order cards, EU data routing, an option to keep the agent from opening links to other websites, custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
+Proactive nudges that start the conversation, handoff to the right teammate, a WooCommerce skill with product, cart and order cards, EU data routing, an option to keep the agent from opening links to other websites, spending limits, custom and translatable widget text, more skill templates and an email step before the chat starts. Premium is a separate plugin from wpreplai.com. The free plugin never installs it for you.
 
 == Screenshots ==
 
@@ -168,7 +177,10 @@ Proactive nudges that start the conversation, handoff to the right teammate, a W
 
 == Changelog ==
 
-= 1.3.14 =
+= 1.3.15 · Saturday, December 26, 2026 =
+* Manage Resolai with your AI agent. Connect Claude or any other agent that supports MCP to read conversations and statistics, write skills, change settings and test the chat. Only administrators can use it, and your OpenRouter API key stays private. Needs WordPress 6.9 or newer and the free MCP Adapter plugin
+
+= 1.3.14 · Thursday, December 24, 2026 =
 * Setup notices when WP Replai Pro is already installed. Activate it or connect your account right in step 1, then carry on with setup
 * Leave setup early and the Dashboard shows a Finish setup button. You can also run setup again from Settings
 * Visitors can withdraw their consent in the chat when you require consent. Past conversations are kept
@@ -176,14 +188,14 @@ Proactive nudges that start the conversation, handoff to the right teammate, a W
 * Handoff emails now include the full conversation, not only a summary
 * A visitor's name can no longer change who a handoff email is sent to
 
-= 1.3.13 =
+= 1.3.13 · Sunday, December 6, 2026 =
 * Each visitor can send up to 60 chat messages an hour, so bots and scripts can't run up your AI costs. Visitors who reach the limit see a friendly message you can translate
 * Chat messages are limited to 4,000 characters
 
-= 1.3.12 =
+= 1.3.12 · Monday, October 19, 2026 =
 * Plugin files always load fresh after an update, so the chat widget and admin screens never show an older version
 
-= 1.3.11 =
+= 1.3.11 · Monday, October 19, 2026 =
 * Dictation: visitors can speak instead of typing. Text appears while they talk and lands in the message box, so they can check it before sending. Off by default, with a recording limit you choose
 * Hold Space in the empty message box to dictate on a computer
 * Pick the dictation model in Settings. Multilingual Whisper models are recommended
@@ -204,7 +216,7 @@ Proactive nudges that start the conversation, handoff to the right teammate, a W
 * Settings explains why the mic is hidden on sites without https
 * Theme styles no longer stretch or misalign buttons in the chat widget
 
-= 1.2.14 =
+= 1.2.14 · Wednesday, October 14, 2026 =
 * New dashboard page with conversations, tickets, handoffs, average rating and tickets resolved by the AI agent
 * The dashboard also shows your AI cost and token usage
 * The conversation list now shows each chat's title, status, language, number of messages, rating and total cost
@@ -218,7 +230,7 @@ Proactive nudges that start the conversation, handoff to the right teammate, a W
 * Removed the custom CSS setting. Use Additional CSS in the Customizer instead
 * Premium is now a separate plugin that you download from your wpreplai.com account and install yourself. It adds editable widget text and a visitor email step
 
-= 1.2.13 =
+= 1.2.13 · Wednesday, September 16, 2026 =
 * New design for setup, the dashboard, conversations, skills, settings and the chat widget
 * Conversation status, titles, language detection and AI summaries
 * Usage and cost tracking per conversation

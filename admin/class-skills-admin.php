@@ -65,29 +65,22 @@ class WpReplai_SkillsAdmin {
         wp_send_json_success(['redirect' => admin_url('admin.php?page=wpreplai-skills')]);
     }
 
-    function handle_save() {
-        check_ajax_referer('wpreplai_admin', 'nonce');
-        if (!current_user_can('manage_options')) wp_send_json_error('Unauthorized');
-
-        $name          = self::slug(sanitize_text_field(wp_unslash($_POST['label'] ?? '')));
-        $original_name = sanitize_text_field(wp_unslash($_POST['original_name'] ?? ''));
-        $description   = sanitize_text_field(wp_unslash($_POST['description'] ?? ''));
-        $body          = sanitize_textarea_field(wp_unslash($_POST['body'] ?? ''));
-        $enabled       = sanitize_text_field(wp_unslash($_POST['enabled'] ?? '1')) === '1';
-
+    // Creates a skill, or replaces $original_name, which also renames it. Also used by AI agents (classes/abilities.php).
+    // Returns true or a WP_Error. The error code is "name" when the name is the problem.
+    static function save(string $name, string $description, string $body, bool $enabled, string $original_name = '') {
         if ($name === '') {
-            wp_send_json_error(['field' => 'name', 'message' => 'Give the skill a name.']);
+            return new WP_Error('name', 'Give the skill a name.');
         }
 
         $db       = WpReplai_DB::getInstance();
         $original = $original_name ? $db->get_skill($original_name) : null;
 
         if ($original && $original['is_builtin']) {
-            wp_send_json_error(['message' => 'Built-in skills cannot be edited.']);
+            return new WP_Error('builtin', 'Built-in skills cannot be edited.');
         }
 
         if ($name !== $original_name && $db->get_skill($name)) {
-            wp_send_json_error(['field' => 'name', 'message' => 'A skill with this name already exists.']);
+            return new WP_Error('name', 'A skill with this name already exists.');
         }
 
         $data = [
@@ -104,8 +97,23 @@ class WpReplai_SkillsAdmin {
             $db->delete_skill($original_name);
         }
 
-        if (!$db->save_skill($data)) {
-            wp_send_json_error(['message' => 'Failed to save skill.']);
+        return $db->save_skill($data) ? true : new WP_Error('failed', 'Failed to save skill.');
+    }
+
+    function handle_save() {
+        check_ajax_referer('wpreplai_admin', 'nonce');
+        if (!current_user_can('manage_options')) wp_send_json_error('Unauthorized');
+
+        $name          = self::slug(sanitize_text_field(wp_unslash($_POST['label'] ?? '')));
+        $original_name = sanitize_text_field(wp_unslash($_POST['original_name'] ?? ''));
+        $description   = sanitize_text_field(wp_unslash($_POST['description'] ?? ''));
+        $body          = sanitize_textarea_field(wp_unslash($_POST['body'] ?? ''));
+        $enabled       = sanitize_text_field(wp_unslash($_POST['enabled'] ?? '1')) === '1';
+
+        $saved = self::save($name, $description, $body, $enabled, $original_name);
+
+        if (is_wp_error($saved)) {
+            wp_send_json_error(($saved->get_error_code() === 'name' ? ['field' => 'name'] : []) + ['message' => $saved->get_error_message()]);
         }
 
         // New or renamed skills reload at their own address
