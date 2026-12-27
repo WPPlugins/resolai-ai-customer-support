@@ -297,7 +297,7 @@ function wpreplai_ability_settings(): array {
         $setting('search_enabled', 'enable_website_search', '1', 'boolean', 'Whether the chatbot can search the content of this site.'),
         $setting('search_post_types', 'search_post_types', ['post', 'page'], 'array', 'Public post types it searches, like post, page or product.', ['items' => ['type' => 'string'], 'minItems' => 1]),
         $setting('business_name', 'business_name', '', 'string', 'Name of the business.'),
-        $setting('business_type', 'business_type', '', 'string', 'What kind of business it is.'),
+        $setting('business_type', 'business_type', '', 'string', 'What kind of business it is.', ['enum' => wpreplai_business_types()]),
         $setting('business_description', 'business_description', '', 'string', 'What the business does. The chatbot uses it in every chat.'),
         $setting('widget_enabled', 'widget_enabled', '1', 'boolean', 'Whether visitors see the chat on the site.'),
         $setting('primary_color', 'primary_color', '#ff7304', 'string', 'Color of the chat, like #ff7304.', ['format' => 'hex-color']),

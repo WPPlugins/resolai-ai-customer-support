@@ -57,6 +57,43 @@
         });
     });
 
+    // ── Import ──
+    const importBtn     = document.getElementById('wpreplai-import');
+    const importMessage = document.getElementById('wpreplai-import-message');
+    const showImport    = text => { importMessage.textContent = text; importMessage.hidden = false; };
+
+    // The page reloads after an import, so the form shows the new settings
+    const imported = sessionStorage.getItem('wpreplaiImported');
+    if (imported) {
+        sessionStorage.removeItem('wpreplaiImported');
+        showImport(imported);
+    }
+
+    importBtn.addEventListener('click', async function () {
+        const file = document.getElementById('wpreplai-import-file').files[0];
+        if (!file) return showImport('Choose an export file first.');
+        if (!confirm('Replace the settings on this site with the ones from this file? Skills with the same name are replaced too. This can\'t be undone.')) return;
+
+        wpreplaiBusy(importBtn, true);
+        try {
+            const body = new FormData();
+            body.append('action', 'wpreplai_import');
+            body.append('nonce', wpreplaiAdmin.nonce);
+            body.append('file', await file.text());
+
+            const data = await (await fetch(wpreplaiAdmin.ajax_url, { method: 'POST', body })).json();
+            if (data.success) {
+                sessionStorage.setItem('wpreplaiImported', data.data.message);
+                window.location.reload();
+                return;
+            }
+            showImport((data.data && data.data.message) || 'The import failed.');
+        } catch (e) {
+            showImport('Something went wrong. Please try again.');
+        }
+        wpreplaiBusy(importBtn, false);
+    });
+
     // ── Save ──
     form.addEventListener('input', () => { saved.hidden = true; });
 

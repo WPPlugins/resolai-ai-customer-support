@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) exit;
 
 $biz_name = get_option('wpreplai_business_name', '');
 $biz_type = get_option('wpreplai_business_type', '');
-$types    = ['Software', 'Online store', 'Services', 'Agency', 'Education', 'Other'];
+$types    = wpreplai_business_types();
 ?>
 <div class="wpreplai-ob">
     <?php $this->render_header('Exit setup'); ?>

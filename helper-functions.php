@@ -27,9 +27,9 @@ function wpreplai_visitor_email_enabled() {
 // Name and logo shown in the admin and the optional credit link. The Pro plugin swaps in its own branding.
 function wpreplai_brand() {
     return apply_filters('wpreplai_brand', [
-        'name' => 'Resolai',
-        'menu' => 'R.AI', // short for Resolai, used in the admin menu only
-        'logo' => WPREPLAI_DIR_URL . 'admin/img/logo-icon.png',
+        'name' => 'WP Replai',
+        'menu' => 'WP Replai', // used in the admin menu only
+        'logo' => WPREPLAI_DIR_URL . 'admin/img/logo.png',
     ]);
 }
 
@@ -40,6 +40,11 @@ function wpreplai_show_credit() {
 
 // Price shown in upgrade prompts
 define('WPREPLAI_PRO_PRICE', '$39');
+
+// Choices for the kind of business in Settings, onboarding and the abilities
+function wpreplai_business_types() {
+    return ['Software', 'Online store', 'Services', 'Agency', 'Education', 'Other'];
+}
 
 // Models offered in Settings and onboarding. All are served via OpenRouter.
 function wpreplai_models() {

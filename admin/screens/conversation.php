@@ -52,7 +52,7 @@ $status_menu  = [
 ];
 $status_set   = !empty($session['status_override']);
 $tool_icons   = [
-    'skill'  => ['#B44E00', '#FFF1E6', 'M13 2L4 14h7l-1 8 9-12h-7z'],
+    'skill'  => ['#FF7304', '#FFF1E6', 'M13 2L4 14h7l-1 8 9-12h-7z'],
     'search' => ['#1D4ED8', '#EAF0FE', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3'],
     'fetch'  => ['#176B2F', '#E8F6EC', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18'],
     'email'  => ['#7C3AED', '#F1EAFE', 'M4 6h16v12H4zM4 7l8 6 8-6'],
@@ -191,7 +191,7 @@ $detail_url     = admin_url('admin.php?page=wpreplai-conversation&session=');
                 <?php endif; ?>
 
                 <section class="wpreplai-card wpreplai-card-pad wpreplai-stack">
-                    <h2 class="wpreplai-h2-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B44E00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>AI summary</h2>
+                    <h2 class="wpreplai-h2-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF7304" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg>AI summary</h2>
                     <p id="wpreplai-summary" class="wpreplai-summary" data-session="<?php echo esc_attr($messages && !$summary_ok ? $session_id : ''); ?>" aria-live="polite">
                         <?php if ($summary_ok) {
                             echo esc_html($session['summary']);

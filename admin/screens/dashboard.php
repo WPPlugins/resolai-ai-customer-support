@@ -250,7 +250,7 @@ $ext_icon     = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" str
                         <li>Change or translate every text in the widget</li>
                         <li>Ask for the visitor's email before the chat starts</li>
                     </ul>
-                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium wpreplai-btn-block">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium wpreplai-btn-block">Get Premium</a>
                     <a href="<?php echo esc_url(WPREPLAI_PRO_DOWNLOAD_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-link-sm wpreplai-dialog-alt">Already bought? Download Pro</a>
                 </section>
                 <?php else : ?>

@@ -65,7 +65,7 @@ $yes        = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
 $color      = sanitize_hex_color(get_option('wpreplai_primary_color', '#ff7304')) ?: '#ff7304';
 $site       = wp_parse_url(home_url(), PHP_URL_HOST);
 $post_types = get_post_types(['public' => true], 'objects');
-$biz_types  = ['Software', 'Online store', 'Services', 'Agency', 'Education', 'Other'];
+$biz_types  = wpreplai_business_types();
 $retention  = [30 => '30 days', 60 => '60 days', 90 => '90 days', 180 => '6 months', 365 => '1 year'];
 $tabs       = [
     'agent'    => 'Agent',
@@ -76,6 +76,7 @@ $tabs       = [
     'nudges'   => 'Proactive nudges',
     'text'     => 'Widget text',
     'privacy'  => 'Privacy & data',
+    'transfer' => 'Import & export',
     'account'  => $premium ? 'Account & license' : 'Premium',
 ];
 
@@ -157,7 +158,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                                     <span class="wpreplai-upsell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                                     <strong>Hand off to the right person</strong>
                                     <p>Add teammates and what each one handles. <?php echo esc_html($o['agent_name']); ?> picks who fits and sends them the chat. On Free, every handoff goes to your escalation email.</p>
-                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium</a>
                                     <a href="#account" data-tab="account" class="wpreplai-link-sm">I already have a license</a>
                                 </div>
                             </div>
@@ -304,7 +305,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                             </div>
                             <?php if (wp_parse_url(home_url(), PHP_URL_SCHEME) !== 'https') : ?>
                                 <div class="wpreplai-warning" role="note" data-show-when="s-dictation">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B44E00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7304" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
                                     <span>Your site doesn't use https, so browsers won't allow the microphone and the mic button stays hidden. It shows on https pages.</span>
                                 </div>
                             <?php endif; ?>
@@ -374,7 +375,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                                     <span class="wpreplai-upsell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                                     <strong>Help visitors before they ask</strong>
                                     <p>Your agent notices when a visitor is comparing options, hesitating or about to leave, and offers help at the right moment.</p>
-                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium</a>
                                     <a href="#account" data-tab="account" class="wpreplai-link-sm">I already have a license</a>
                                 </div>
                             </div>
@@ -405,7 +406,7 @@ $switch = function ($name, $checked, $label, $id = '') {
                                     <span class="wpreplai-upsell-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
                                     <strong>Make the widget speak your words</strong>
                                     <p>Rewrite or translate every widget text, from the welcome heading to the rating question. Free sites use the default text.</p>
-                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium, <?php echo esc_html(WPREPLAI_PRO_PRICE); ?> once</a>
+                                    <a href="<?php echo esc_url(WPREPLAI_PRICING_URL); ?>" target="_blank" rel="noopener noreferrer" class="wpreplai-btn-premium">Get Premium</a>
                                     <a href="#account" data-tab="account" class="wpreplai-link-sm">I already have a license</a>
                                 </div>
                             </div>
@@ -465,10 +466,30 @@ $switch = function ($name, $checked, $label, $id = '') {
                                 </select>
                             </div>
                             <div class="wpreplai-warning" role="note">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B44E00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7304" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
                                 <span>Deleted conversations can't be recovered. Their summaries and ratings are removed too. The cleanup runs once a day.</span>
                             </div>
                         </div>
+                    </section>
+                </div>
+
+                <!-- Import & export -->
+                <div class="wpreplai-panel wpreplai-stack" data-panel="transfer" hidden>
+                    <section class="wpreplai-card wpreplai-panel-card">
+                        <div class="wpreplai-panel-head"><h2>Export</h2><p>Download your settings and skills as a file, to use them on another site or keep as a backup.</p></div>
+                        <span class="wpreplai-ob-help">The file includes email addresses from your settings<?php echo has_filter('wpreplai_export') ? ', like your escalation email and teammates' : ', like your escalation email'; ?>. Your OpenRouter API key, conversations<?php echo has_filter('wpreplai_export') ? ', license' : ''; ?> and data retention are not in it. Save your changes first.</span>
+                        <div><a href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=wpreplai_export'), 'wpreplai_export')); ?>" class="wpreplai-app-btn wpreplai-app-btn-secondary">Download file</a></div>
+                    </section>
+
+                    <section class="wpreplai-card wpreplai-panel-card">
+                        <div class="wpreplai-panel-head"><h2>Import</h2><p>Use the settings and skills from another site.</p></div>
+                        <div class="wpreplai-ob-field">
+                            <label for="wpreplai-import-file">Export file</label>
+                            <input type="file" id="wpreplai-import-file" accept=".json,application/json">
+                            <span class="wpreplai-ob-help">This replaces the settings on this site, and skills with the same name. Your other skills are kept. Check the escalation email and privacy policy URL afterwards.</span>
+                        </div>
+                        <div><button type="button" id="wpreplai-import" class="wpreplai-app-btn wpreplai-app-btn-secondary">Import file</button></div>
+                        <p id="wpreplai-import-message" role="status" hidden></p>
                     </section>
                 </div>
 

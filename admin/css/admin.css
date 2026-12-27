@@ -324,7 +324,7 @@ button.wpreplai-ob-btn {
 .wpreplai-ob-eyebrow {
     font-size: 13px;
     font-weight: 700;
-    color: #B44E00;
+    color: #FF7304;
     letter-spacing: 0.06em;
 }
 
@@ -598,11 +598,11 @@ button.wpreplai-ob-btn {
 .wpreplai-ob-small-link {
     font-size: 13.5px;
     font-weight: 600;
-    color: #B44E00;
+    color: #FF7304;
 }
 
 .wpreplai-ob-small-link:hover,
-.wpreplai-ob-small-link:focus { color: #8A3B00; }
+.wpreplai-ob-small-link:focus { color: #D45D00; }
 
 .wpreplai-ob-count {
     font-size: 12.5px;
@@ -1068,7 +1068,7 @@ button.wpreplai-ob-btn {
 .wpreplai-ob-msg p { margin: 0 0 8px; }
 .wpreplai-ob-msg p:last-child { margin-bottom: 0; }
 .wpreplai-ob-msg ul, .wpreplai-ob-msg ol { margin: 0 0 8px 18px; }
-.wpreplai-ob-msg a { color: #B44E00; }
+.wpreplai-ob-msg a { color: #FF7304; }
 
 .wpreplai-ob-msg.is-error {
     background: #FDECEC;
@@ -1207,7 +1207,7 @@ button.wpreplai-ob-send:disabled {
     padding: 3px 8px;
     border-radius: 6px;
     background: #FFF1E6;
-    color: #B44E00;
+    color: #FF7304;
     font-size: 11.5px;
     font-weight: 700;
 }
@@ -1286,9 +1286,9 @@ body.wpreplai-app-page #wpcontent { padding-left: 0; }
 body.wpreplai-app-page #wpbody-content { padding-bottom: 0; }
 body.wpreplai-app-page #wpfooter { display: none; }
 
-.wpreplai-app a { color: #B44E00; }
+.wpreplai-app a { color: #FF7304; }
 .wpreplai-app a:hover,
-.wpreplai-app a:focus { color: #8A3B00; }
+.wpreplai-app a:focus { color: #D45D00; }
 
 .wpreplai-app h1,
 .wpreplai-app h2 {
@@ -1831,7 +1831,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
 }
 
 .wpreplai-switch[aria-checked="true"] {
-    background: #F26A00;
+    background: #FF7304;
     justify-content: flex-end;
 }
 
@@ -2128,7 +2128,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     color: var(--ob-subtle);
 }
 
-.wpreplai-app .wpreplai-conv-title:hover span:first-child { color: #B44E00; }
+.wpreplai-app .wpreplai-conv-title:hover span:first-child { color: #FF7304; }
 
 .wpreplai-conv-cell {
     font-size: 13px;
@@ -2268,7 +2268,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     background: #8A8A96;
 }
 
-.wpreplai-status-dot.is-handed { background: #F26A00; }
+.wpreplai-status-dot.is-handed { background: #FF7304; }
 .wpreplai-status-dot.is-resolved { background: #22C55E; }
 
 .wpreplai-status-options {
@@ -2585,7 +2585,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     height: 38px;
     border-radius: 10px;
     background: #FFF1E6;
-    color: #B44E00;
+    color: #FF7304;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2618,7 +2618,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     text-decoration: none;
 }
 
-.wpreplai-app .wpreplai-skill-text a:hover { color: #B44E00; }
+.wpreplai-app .wpreplai-skill-text a:hover { color: #FF7304; }
 
 .wpreplai-tag {
     flex: none;
@@ -3045,7 +3045,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     transition: transform 0.15s;
 }
 
-.wpreplai-app input[type="checkbox"].wpreplai-switch-input:checked { background: #F26A00; }
+.wpreplai-app input[type="checkbox"].wpreplai-switch-input:checked { background: #FF7304; }
 .wpreplai-app input[type="checkbox"].wpreplai-switch-input:checked::before { transform: translateX(18px); content: ""; }
 
 .wpreplai-app input[type="checkbox"].wpreplai-switch-input:focus-visible {
@@ -3233,7 +3233,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     padding: 0;
     border: none;
     background: none;
-    color: #B44E00;
+    color: #FF7304;
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 600;
@@ -3323,7 +3323,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     padding: 3px 8px;
     border-radius: 6px;
     background: #FFF1E6;
-    color: #B44E00;
+    color: #FF7304;
     font-size: 11px;
     font-weight: 700;
 }
@@ -3346,12 +3346,12 @@ body.wpreplai-app-page #wpfooter { display: none; }
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #B44E00;
+    color: #FF7304;
 }
 
 .wpreplai-nav-lock {
     margin-left: auto;
-    color: #B44E00;
+    color: #FF7304;
     display: inline-flex;
 }
 
@@ -3361,7 +3361,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     min-height: 46px;
     padding: 0 20px;
     border-radius: 10px;
-    background: #F26A00;
+    background: #FF7304;
     color: #FFFFFF;
     display: inline-flex;
     align-items: center;
@@ -3404,8 +3404,8 @@ body.wpreplai-app-page #wpfooter { display: none; }
     top: 4px;
     width: 12px;
     height: 7px;
-    border-left: 2.5px solid #B44E00;
-    border-bottom: 2.5px solid #B44E00;
+    border-left: 2.5px solid #FF7304;
+    border-bottom: 2.5px solid #FF7304;
     transform: rotate(-45deg);
 }
 
@@ -3428,7 +3428,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     padding: 0;
     border: none;
     background: none;
-    color: #B44E00;
+    color: #FF7304;
     font-family: inherit;
     cursor: pointer;
 }
@@ -3506,7 +3506,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     height: 44px;
     border-radius: 12px;
     background: #FFF1E6;
-    color: #B44E00;
+    color: #FF7304;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3540,7 +3540,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     color: var(--ob-subtle);
 }
 
-.wpreplai-compare-head > span:last-child { color: #B44E00; }
+.wpreplai-compare-head > span:last-child { color: #FF7304; }
 .wpreplai-compare-no { color: #A1A1AA; font-size: 15px; }
 
 .wpreplai-price-box {
@@ -3862,7 +3862,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
 .wpreplai-picker-tag {
     font-size: 11px;
     font-weight: 600;
-    color: #B44E00;
+    color: #FF7304;
     background: #FFF1E6;
     padding: 2px 7px;
     border-radius: 6px;
@@ -3964,7 +3964,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     width: 16px;
     font-size: 13px;
     font-weight: 800;
-    color: #B44E00;
+    color: #FF7304;
     visibility: hidden;
 }
 
@@ -4145,7 +4145,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
     height: 38px;
     border-radius: 11px;
     background: #FFF1E6;
-    color: #B44E00;
+    color: #FF7304;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4154,7 +4154,7 @@ body.wpreplai-app-page #wpfooter { display: none; }
 .wpreplai-upgrade-new {
     padding: 2px 7px;
     border-radius: 6px;
-    background: #F26A00;
+    background: #FF7304;
     color: #FFFFFF;
     font-size: 10.5px;
     font-weight: 700;

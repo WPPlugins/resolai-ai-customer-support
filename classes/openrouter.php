@@ -126,7 +126,7 @@ class wpReplai_OpenRouter {
 
             if (!$response['success']) {
                 if (defined('WP_DEBUG') && WP_DEBUG) {
-                    error_log('Resolai OpenRouter error: ' . $response['message']); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
+                    error_log('WP Replai OpenRouter error: ' . $response['message']); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
                 }
                 return $response;
             }
@@ -149,7 +149,7 @@ class wpReplai_OpenRouter {
             // echo "<br>";
             if (!$choice) {
                 if (defined('WP_DEBUG') && WP_DEBUG) {
-                    error_log('Resolai OpenRouter: no choice in response — raw data: ' . wp_json_encode($data)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
+                    error_log('WP Replai OpenRouter: no choice in response — raw data: ' . wp_json_encode($data)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
                 }
                 return $this->error('No response from OpenRouter.');
             }
@@ -370,7 +370,7 @@ class wpReplai_OpenRouter {
 
         } catch (Throwable $e) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
-                error_log("Resolai callable error [{$name}]: " . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
+                error_log("WP Replai callable error [{$name}]: " . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
             }
             return ['success' => false, 'message' => 'An error occurred executing this skill.'];
         }
@@ -399,7 +399,7 @@ class wpReplai_OpenRouter {
             return call_user_func($callable['handler'], $params);
         } catch (Throwable $e) {
             if (defined('WP_DEBUG') && WP_DEBUG) {
-                error_log("Resolai callable error [{$name}]: " . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
+                error_log("WP Replai callable error [{$name}]: " . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug mode only
             }
             return ['success' => false, 'message' => 'An error occurred executing this skill.'];
         }

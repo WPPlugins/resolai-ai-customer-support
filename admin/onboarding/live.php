@@ -50,7 +50,7 @@ $chevron    = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" strok
                     <div class="wpreplai-ob-next-title">Recommended next</div>
 
                     <a href="<?php echo esc_url(admin_url('admin.php?page=wpreplai-skill-edit&template=knowledge-base')); ?>" class="wpreplai-ob-next-link is-primary">
-                        <span class="wpreplai-ob-next-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B44E00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg></span>
+                        <span class="wpreplai-ob-next-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF7304" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h6"/></svg></span>
                         <span class="wpreplai-ob-next-text">
                             <span>Add your knowledge base</span>
                             <span>The single biggest boost to answer quality. Paste your docs or FAQ.</span>

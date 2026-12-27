@@ -67,7 +67,7 @@ $premium_points = ['Everything in Free', 'Proactive nudges that start the conver
                     </div>
                     <ul>
                         <?php foreach ($premium_points as $point) : ?>
-                            <li><?php echo wp_kses($check('#B44E00'), wpreplai_allowed_icon_html()); ?><?php echo esc_html($point); ?></li>
+                            <li><?php echo wp_kses($check('#FF7304'), wpreplai_allowed_icon_html()); ?><?php echo esc_html($point); ?></li>
                         <?php endforeach; ?>
                     </ul>
                     <div class="wpreplai-ob-plan-actions">
